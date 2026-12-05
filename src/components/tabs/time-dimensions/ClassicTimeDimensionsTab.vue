@@ -19,6 +19,7 @@ export default {
       incomeType: "",
       areAutobuyersUnlocked: false,
       showLockedDimCostNote: true,
+      isMaxAllToggleOn: false,
     };
   },
   computed: {
@@ -26,6 +27,7 @@ export default {
   },
   methods: {
     update() {
+      this.isMaxAllToggleOn = player.maxAllToggles.time;
       this.showLockedDimCostNote = !TimeDimension(8).isUnlocked && player.realities >= 1;
       this.totalUpgrades = player.totalTickGained;
       this.multPerTickspeed = FreeTickspeed.multToNext;
@@ -37,8 +39,8 @@ export default {
       this.areAutobuyersUnlocked = Autobuyer.timeDimension(1).isUnlocked;
     },
     maxAll() {
-      tryUnlockTimeDimensions();
-      maxAllTimeDimensions();
+      player.maxAllToggles.time = !player.maxAllToggles.time;
+      this.isMaxAllToggleOn = player.maxAllToggles.time;
     },
     toggleAllAutobuyers() {
       toggleAllTimeDims();
@@ -52,9 +54,10 @@ export default {
     <div class="c-subtab-option-container">
       <PrimaryButton
         class="o-primary-btn--subtab-option"
+        :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
         @click="maxAll"
       >
-        Max all
+        Max all: {{ isMaxAllToggleOn ? "ON" : "OFF" }}
       </PrimaryButton>
       <PrimaryButton
         v-if="areAutobuyersUnlocked"
@@ -105,3 +108,11 @@ export default {
     </div>
   </div>
 </template>
+
+<style scoped>
+.o-max-all-toggle--active {
+  color: #000;
+  background: var(--color-good, #3c3);
+  border-color: var(--color-good, #3c3);
+}
+</style>

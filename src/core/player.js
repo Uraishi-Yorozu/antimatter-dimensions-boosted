@@ -218,6 +218,8 @@ window.player = {
   },
   lastUpdate: new Date().getTime(),
   backupTimer: 0,
+  // "Antimatter Dimensions boosted" mod: when true, game speed is multiplied by 100 (see getGameSpeedupFactor)
+  boostedSpeed: false,
   chall2Pow: 1,
   chall3Pow: DC.D0_01,
   matter: DC.D1,

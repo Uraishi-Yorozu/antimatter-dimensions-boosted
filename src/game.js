@@ -479,6 +479,24 @@ export function gameLoop(passDiff, options = {}) {
   }
 
   Autobuyers.tick();
+
+  // "Antimatter Dimensions boosted" mod: while a Max All toggle is on, repeatedly apply that dimension
+  // type's Max All action (the same functions the Max All buttons call). The underlying functions guard
+  // themselves with the same affordability/unlock checks as a manual click, so this is a no-op until the
+  // corresponding dimensions are actually purchasable. The Infinity toggle additionally mirrors the two
+  // cases where the manual button is unavailable or would repeatedly pop up a lock-warning modal:
+  // the button is hidden during Eternity Challenge 8, and Imaginary Upgrade 15's purchase lock modal is
+  // only shown for manual (non-autobuyer) purchases.
+  if (player.maxAllToggles.antimatter) maxAll();
+  if (player.maxAllToggles.infinity && !EternityChallenge(8).isRunning &&
+    !ImaginaryUpgrade(15).isLockingMechanics) {
+    InfinityDimensions.buyMax();
+  }
+  if (player.maxAllToggles.time) {
+    tryUnlockTimeDimensions();
+    maxAllTimeDimensions();
+  }
+
   Tutorial.tutorialLoop();
 
   if (Achievement(165).isUnlocked && player.celestials.effarig.autoAdjustGlyphWeights) {

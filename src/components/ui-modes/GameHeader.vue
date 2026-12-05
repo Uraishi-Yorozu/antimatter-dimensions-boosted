@@ -4,6 +4,7 @@ import HeaderChallengeDisplay from "./HeaderChallengeDisplay";
 import HeaderChallengeEffects from "./HeaderChallengeEffects";
 import HeaderPrestigeGroup from "./HeaderPrestigeGroup";
 
+import BoostSpeedButton from "@/components/BoostSpeedButton";
 import GameSpeedDisplay from "@/components/GameSpeedDisplay";
 
 export default {
@@ -14,6 +15,7 @@ export default {
     HeaderBlackHole,
     HeaderPrestigeGroup,
     GameSpeedDisplay,
+    BoostSpeedButton,
   },
   data() {
     return {
@@ -33,6 +35,8 @@ export default {
     <HeaderChallengeDisplay />
     <HeaderChallengeEffects />
     <HeaderPrestigeGroup />
+    <BoostSpeedButton />
+    <br>
     <GameSpeedDisplay v-if="hasReality" />
     <br v-if="hasReality">
     <HeaderBlackHole />

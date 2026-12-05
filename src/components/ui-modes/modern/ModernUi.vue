@@ -6,6 +6,7 @@ import HeaderChallengeEffects from "../HeaderChallengeEffects";
 import HeaderPrestigeGroup from "../HeaderPrestigeGroup";
 import NewsTicker from "../NewsTicker";
 
+import BoostSpeedButton from "@/components/BoostSpeedButton";
 import GameSpeedDisplay from "@/components/GameSpeedDisplay";
 
 
@@ -19,6 +20,7 @@ export default {
     HeaderBlackHole,
     HeaderPrestigeGroup,
     GameSpeedDisplay,
+    BoostSpeedButton,
   },
   data() {
     return {
@@ -73,6 +75,7 @@ export default {
         class="tab-container"
       >
         <HeaderPrestigeGroup />
+        <BoostSpeedButton />
         <div class="information-header">
           <HeaderChallengeDisplay />
           <HeaderChallengeEffects />

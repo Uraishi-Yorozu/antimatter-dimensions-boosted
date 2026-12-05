@@ -29,6 +29,7 @@ export default {
       extraTesseracts: 0,
       creditsClosed: false,
       showLockedDimCostNote: true,
+      isMaxAllToggleOn: false,
     };
   },
   computed: {
@@ -39,6 +40,7 @@ export default {
   },
   methods: {
     update() {
+      this.isMaxAllToggleOn = player.maxAllToggles.infinity;
       this.showLockedDimCostNote = !InfinityDimension(8).isUnlocked;
       this.isEC9Running = EternityChallenge(9).isRunning;
       this.infinityPower.copyFrom(Currency.infinityPower);
@@ -66,7 +68,8 @@ export default {
       this.creditsClosed = GameEnd.creditsEverClosed;
     },
     maxAll() {
-      InfinityDimensions.buyMax();
+      player.maxAllToggles.infinity = !player.maxAllToggles.infinity;
+      this.isMaxAllToggleOn = player.maxAllToggles.infinity;
     },
     toggleAllAutobuyers() {
       toggleAllInfDims();
@@ -84,9 +87,10 @@ export default {
       <PrimaryButton
         v-if="!isEC8Running"
         class="o-primary-btn--subtab-option"
+        :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
         @click="maxAll"
       >
-        Max all
+        Max all: {{ isMaxAllToggleOn ? "ON" : "OFF" }}
       </PrimaryButton>
       <PrimaryButton
         v-if="isAnyAutobuyerUnlocked && !isEC8Running"
@@ -161,3 +165,11 @@ export default {
     </div>
   </div>
 </template>
+
+<style scoped>
+.o-max-all-toggle--active {
+  color: #000;
+  background: var(--color-good, #3c3);
+  border-color: var(--color-good, #3c3);
+}
+</style>

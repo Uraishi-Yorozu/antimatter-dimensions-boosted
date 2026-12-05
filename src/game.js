@@ -367,6 +367,13 @@ export function getGameSpeedupFactor(effectsToConsider, blackHolesActiveOverride
 
   factor *= PelleUpgrade.timeSpeedMult.effectValue.toNumber();
 
+  // "Antimatter Dimensions boosted" mod: optional flat x100 game speed, toggled by the header boost
+  // button. Applied here so it stacks multiplicatively with every other game speed effect above.
+  // (Not applied while Eternity Challenge 12 is running, as that challenge returns a fixed speed earlier.)
+  if (player.boostedSpeed) {
+    factor *= 100;
+  }
+
   // 1e-300 is now possible with max inverted BH, going below it would be possible with
   // an effarig glyph.
   factor = Math.clamp(factor, 1e-300, 1e300);

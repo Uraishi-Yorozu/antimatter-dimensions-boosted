@@ -48,6 +48,7 @@ import AutobuyerEditModal from "@/components/modals/AutobuyerEditModal";
 import AutomatorScriptTemplate from "@/components/modals/AutomatorScriptTemplate";
 import AwayProgressModal from "@/components/modals/AwayProgressModal";
 import BreakInfinityModal from "@/components/modals/BreakInfinityModal";
+import BuiltinSavesModal from "@/components/modals/BuiltinSavesModal";
 import CatchupModal from "@/components/modals/catchup/CatchupModal";
 import ChangelogModal from "@/components/modals/ChangelogModal";
 import ChangeNameModal from "@/components/modals/ChangeNameModal";
@@ -63,6 +64,7 @@ import ImportFilterModal from "@/components/modals/ImportFilterModal";
 import ImportSaveModal from "@/components/modals/ImportSaveModal";
 import ImportTimeStudyConstants from "@/components/modals/ImportTimeStudyConstants";
 import InformationModal from "@/components/modals/InformationModal";
+import LoadBuiltinSaveModal from "@/components/modals/LoadBuiltinSaveModal";
 import LoadGameModal from "@/components/modals/LoadGameModal";
 import ModifySeedModal from "@/components/modals/ModifySeedModal";
 import PelleEffectsModal from "@/components/modals/PelleEffectsModal";
@@ -191,6 +193,12 @@ class TimeModal extends Modal {
   }
 }
 
+class BuiltinSaveConfirmationModal extends Modal {
+  show(saveId) {
+    super.show({ saveId });
+  }
+}
+
 // If a new modal which can be shown in the same queue multiple times needs to be added
 // Additional code needs to be written to account for that
 
@@ -254,6 +262,8 @@ Modal.credits = new Modal(CreditsModal, 1);
 Modal.changelog = new Modal(ChangelogModal, 1);
 Modal.awayProgress = new Modal(AwayProgressModal);
 Modal.loadGame = new Modal(LoadGameModal);
+Modal.builtinSaves = new Modal(BuiltinSavesModal);
+Modal.loadBuiltinSave = new BuiltinSaveConfirmationModal(LoadBuiltinSaveModal, 1);
 Modal.import = new Modal(ImportSaveModal);
 Modal.importFilter = new Modal(ImportFilterModal);
 Modal.importScriptData = new Modal(ImportAutomatorDataModal);

@@ -40,13 +40,14 @@ export default {
 .c-builtin-save-entry__row {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: space-between;
   gap: 1rem;
   width: 100%;
 }
 
 .c-builtin-save-entry__name {
   margin: 0;
+  text-align: left;
   white-space: nowrap;
 }
 

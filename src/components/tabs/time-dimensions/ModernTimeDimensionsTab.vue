@@ -20,6 +20,7 @@ export default {
       areAutobuyersUnlocked: false,
       showLockedDimCostNote: true,
       isMaxAllToggleOn: false,
+      isMaxAllToggleMode: true,
     };
   },
   computed: {
@@ -28,6 +29,7 @@ export default {
   methods: {
     update() {
       this.isMaxAllToggleOn = player.maxAllToggles.time;
+      this.isMaxAllToggleMode = player.options.maxAllToggle;
       this.showLockedDimCostNote = !TimeDimension(8).isUnlocked && player.realities >= 1;
       this.totalUpgrades = player.totalTickGained;
       this.multPerTickspeed = FreeTickspeed.multToNext;
@@ -39,6 +41,10 @@ export default {
       this.areAutobuyersUnlocked = Autobuyer.timeDimension(1).isUnlocked;
     },
     maxAll() {
+      if (!player.options.maxAllToggle) {
+        maxAllTimeDimensions();
+        return;
+      }
       player.maxAllToggles.time = !player.maxAllToggles.time;
       this.isMaxAllToggleOn = player.maxAllToggles.time;
     },
@@ -54,10 +60,10 @@ export default {
     <div class="c-subtab-option-container">
       <PrimaryButton
         class="o-primary-btn--subtab-option o-max-all-toggle"
-        :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
+        :class="{ 'o-max-all-toggle--active': isMaxAllToggleMode && isMaxAllToggleOn }"
         @click="maxAll"
       >
-        Max all: {{ isMaxAllToggleOn ? "ON" : "OFF" }}
+        Max all{{ isMaxAllToggleMode ? `: ${isMaxAllToggleOn ? "ON" : "OFF"}` : "" }}
       </PrimaryButton>
       <PrimaryButton
         v-if="areAutobuyersUnlocked"

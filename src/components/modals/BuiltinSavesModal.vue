@@ -19,7 +19,7 @@ export default {
 </script>
 
 <template>
-  <ModalWrapperOptions>
+  <ModalWrapperOptions class="c-modal-options__builtin-saves">
     <template #header>
       Built-in Saves
     </template>
@@ -33,9 +33,16 @@ export default {
 </template>
 
 <style scoped>
+/* Wide enough to hold the 45rem entries below (same horizontal length as the "Input your save"
+   text box, .c-modal-import__input) with the same 1rem of slack per side as the default options
+   modal (30rem container / 28rem entries). */
+.c-modal-options__builtin-saves {
+  width: 47rem;
+}
+
 .c-entry-border {
   border-bottom: 0.1rem solid var(--color-text);
-  width: 28rem;
+  width: 45rem;
   padding-bottom: 1rem;
 }
 

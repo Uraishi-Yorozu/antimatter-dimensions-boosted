@@ -86,7 +86,7 @@ export default {
     <div class="c-subtab-option-container">
       <PrimaryButton
         v-if="!isEC8Running"
-        class="o-primary-btn--subtab-option"
+        class="o-primary-btn--subtab-option o-max-all-toggle"
         :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
         @click="maxAll"
       >
@@ -167,6 +167,11 @@ export default {
 </template>
 
 <style scoped>
+.o-max-all-toggle {
+  min-width: 13rem;
+  white-space: nowrap;
+}
+
 .o-max-all-toggle--active {
   color: #000;
   background: var(--color-good, #3c3);

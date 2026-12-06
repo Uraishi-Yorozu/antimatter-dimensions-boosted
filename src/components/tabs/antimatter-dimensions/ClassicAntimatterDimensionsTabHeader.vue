@@ -60,7 +60,7 @@ export default {
       </span>
     </PrimaryButton>
     <PrimaryButton
-      class="o-primary-btn--buy-max"
+      class="o-primary-btn--buy-max o-max-all-toggle"
       :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
       @click="maxAll"
     >
@@ -70,6 +70,11 @@ export default {
 </template>
 
 <style scoped>
+.o-max-all-toggle {
+  min-width: 16rem;
+  white-space: nowrap;
+}
+
 .o-max-all-toggle--active {
   color: #000;
   background: var(--color-good, #3c3);

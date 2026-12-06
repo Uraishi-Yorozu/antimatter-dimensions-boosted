@@ -17,6 +17,7 @@ export default {
       offlineProgress: false,
       hibernationCatchup: false,
       hotkeys: false,
+      maxAllToggle: true,
       offlineSlider: 0,
       offlineTicks: 0,
       automaticTabSwitching: false,
@@ -55,6 +56,16 @@ export default {
     hotkeys(newValue) {
       player.options.hotkeys = newValue;
     },
+    maxAllToggle(newValue) {
+      player.options.maxAllToggle = newValue;
+      if (!newValue) {
+        // Switching to single-purchase mode: turn off any Max All toggles which were left on, so
+        // nothing keeps buying automatically after the switch
+        player.maxAllToggles.antimatter = false;
+        player.maxAllToggles.infinity = false;
+        player.maxAllToggles.time = false;
+      }
+    },
     offlineSlider(newValue) {
       player.options.offlineTicks = this.parseOfflineSlider(newValue);
     },
@@ -78,6 +89,7 @@ export default {
       this.offlineProgress = options.offlineProgress;
       this.hibernationCatchup = options.hibernationCatchup;
       this.hotkeys = options.hotkeys;
+      this.maxAllToggle = options.maxAllToggle;
       this.offlineTicks = player.options.offlineTicks;
       this.automaticTabSwitching = options.automaticTabSwitching;
       this.infinityUnlocked = PlayerProgress.current.isInfinityUnlocked;
@@ -147,6 +159,11 @@ export default {
         />
       </div>
       <div class="l-options-grid__row">
+        <PrimaryToggleButton
+          v-model="maxAllToggle"
+          class="o-primary-btn--option l-options-grid__button"
+          label="Max All buttons act as toggles:"
+        />
         <div
           v-if="automatorUnlocked"
           class="o-primary-btn o-primary-btn--option o-primary-btn--slider l-options-grid__button"

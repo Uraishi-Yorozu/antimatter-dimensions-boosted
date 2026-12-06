@@ -196,6 +196,12 @@ export default {
           Open Automatic Save Backup Menu
         </OptionsButton>
         <SaveFileName />
+        <OptionsButton
+          :class="{ 'o-pelle-disabled-pointer': creditsClosed }"
+          onclick="Modal.builtinSaves.show()"
+        >
+          Load built-in saves
+        </OptionsButton>
       </div>
       <div class="l-options-grid__row">
         <OptionsButton

@@ -1,0 +1,173 @@
+import { DC } from "./constants";
+import { deepmergeAll } from "@/utility/deepmerge";
+
+// "Antimatter Dimensions boosted" mod: built-in saves which can be loaded from the Saving options tab.
+//
+// This is a data-driven list - to add another built-in save, add one entry to BuiltinSaves below with a
+// build() function returning a player object (start from a clone of Player.defaultStart and apply the
+// differences for the desired game state). The "Load built-in saves" button, the selection modal, the
+// confirmation modal, and the loading logic are all driven by this list and need no changes.
+
+// Both built-in saves were "created" at 2026-12-01 00:00 Asia/Tokyo.
+const BUILTIN_SAVE_CREATED_TIME = 1796050800000;
+
+function baseBuiltinSave() {
+  const save = deepmergeAll([{}, Player.defaultStart]);
+  save.records.gameCreatedTime = BUILTIN_SAVE_CREATED_TIME;
+  // The early-game tutorial steps have long been finished by the time either of these states is reached
+  save.tutorialState = 5;
+  return save;
+}
+
+// Sets the bits for the given normal achievement ids in a save's achievementBits, using the same
+// id -> (row, column) mapping as AchievementState (row = floor(id / 10), column = id % 10, stored in
+// achievementBits[row - 1] as the bit 1 << (column - 1)). Secret achievements are deliberately never
+// part of a built-in save - they are optional by design - so secretAchievementBits stays all-zero.
+function applyAchievements(save, achievementIds) {
+  for (const id of achievementIds) {
+    const row = Math.floor(id / 10);
+    const column = id % 10;
+    save.achievementBits[row - 1] |= 1 << (column - 1);
+  }
+}
+
+// Achievements a normal playthrough has earned by the time of the first Big Crunch. Only achievements
+// which are necessarily (or essentially always) earned on the way to 1.79e308 antimatter are included;
+// anything optional, situational, or dependent on an unrecorded transient state is left out.
+const FIRST_INFINITY_ACHIEVEMENTS = [
+  // Buying a 1st through 8th Antimatter Dimension - the only way to progress at all
+  11, 12, 13, 14, 15, 16, 17, 18,
+  // 21 is the first Big Crunch itself; 24 is passing 1e80 antimatter on the way to 1.79e308
+  21, 24,
+  // The standard path buys a 2nd Antimatter Galaxy before crunching (the in-game How to Play recommends
+  // 2 Galaxies, and production stalls around 1e220 antimatter with only one), so it buys both Galaxies
+  // (26, 27) and, on the way to the 140 8th Dimensions the 2nd Galaxy costs, passes the Dimension Boost
+  // costing 110 8th Dimensions (25)
+  25, 26, 27,
+  // 31: in the final push, the roughly 1000 bought 1st Dimensions implied by their cost scaling up to
+  // 1.79e308 antimatter, times the Dimension Boost multiplier, push a Dimension multiplier past 1e31.
+  // 46: 7th Dimensions pass 1e12 long before that. 32: Dimensional Sacrifice is the core loop after the
+  // 5th Dimension Boost, and in the final stretch the sacrificed 1st Dimensions pass ~1e245, at which
+  // point the total Sacrifice boost passes x600
+  31, 32, 46
+];
+// Deliberately excluded above: optional/situational achievements (22 news tickers, 23 exactly 99 8th
+// Dimensions, 28 buying a single 1st Dimension late, 35 being offline for 6 hours), restriction-style
+// ones (34 no 8th Dimensions, 36 crunching with exactly 1 Galaxy - the standard path uses 2, 38 buying
+// a Galaxy without sacrificing), challenge completions other than NC1's automatic one (47, 48, 56-58),
+// transient production-ratio states which leave no record in the save (42, 44), tickspeed milestones
+// far beyond this point (45, 66), the sub-2-hour speed achievement 37 (see the run time below), and
+// everything from Break Infinity onward (51, 62-68, 71-78, 81-88, 91-98, and all Eternity-era rows).
+
+// The state immediately after the first Big Crunch: everything the crunch resets is back at its starting
+// values (no dimensions/boosts/galaxies), with 1 Infinity and 1 unspent Infinity Point. Reaching Infinity
+// once means having held 1.79e308 antimatter, and the game also marks Normal Challenge 1 as completed on
+// the first crunch (see handleChallengeCompletion in big-crunch.js).
+function buildFirstInfinity() {
+  const save = baseBuiltinSave();
+  // Exactly one full day (24 hours), as specified for this save. This is the save's only Infinity run,
+  // so the total played time, the best Infinity and the most recent Infinity are all this same run.
+  // At 24 hours none of the Infinity speed achievements (37 needs <= 2 hours, 54 <= 10 minutes, 55
+  // <= 1 minute) are earned, and the antimatter below is Achievement 21's reward only.
+  const firstInfinityTime = 24 * 60 * 60 * 1000;
+  save.infinities = DC.D1;
+  save.infinityPoints = DC.D1;
+  save.challenge.normal.completedBits |= 1 << 1;
+  save.records.totalTimePlayed = firstInfinityTime;
+  save.records.realTimePlayed = firstInfinityTime;
+  save.records.totalAntimatter = Decimal.NUMBER_MAX_VALUE;
+  save.records.bestInfinity.time = firstInfinityTime;
+  save.records.bestInfinity.realTime = firstInfinityTime;
+  save.records.recentInfinities[0] = [firstInfinityTime, firstInfinityTime, DC.D1, DC.D1, ""];
+  save.records.thisEternity.maxIP = DC.D1;
+  applyAchievements(save, FIRST_INFINITY_ACHIEVEMENTS);
+  // This save is right after a Big Crunch, so its antimatter is Currency.antimatter.startingValue for
+  // its achievement set: the maximum of 10 and the "start with antimatter" rewards of Achievements 21
+  // (100), 37 (5000), 54 (5e5), 55 (5e10) and 78 (5e25). Only 21 is in this save's set, so it starts
+  // with 100 antimatter instead of the fresh-save 10.
+  save.antimatter = new Decimal(100);
+  return save;
+}
+
+// The 12 main Infinity Upgrades, as listed in disChargeAll() in infinity-upgrades.js. Their total cost is
+// 34 IP (seven upgrades at 1 IP, galaxyBoost at 2, and the rest at 3, 5, 7, and 10 IP).
+const TWELVE_INFINITY_UPGRADE_IDS = [
+  "timeMult", "18Mult", "36Mult", "resetBoost", "dimMult", "27Mult", "45Mult", "galaxyBoost", "timeMult2",
+  "unspentBonus", "resetMult", "passiveGen"
+];
+
+// The achievement set for the 12-Infinity-Upgrades save, exactly as specified by the user: every
+// existing normal achievement id from 11 to 38, plus 42, 43, 44, 45, 46 and 54 - 30 achievements in
+// total. (The user originally wrote 56 and immediately corrected it to 46.) This is a standalone set,
+// defined explicitly rather than as the first-Infinity set plus additions; 55 is not in it. 46 (reach
+// 1e12 of Antimatter Dimensions 1-7) is coherent with this save's records: reaching 1.79e308
+// antimatter across 40 Infinities unavoidably passes 1e12 of the 7th Dimension.
+const TWELVE_INFINITY_UPGRADES_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  42, 43, 44, 45, 46, 54
+];
+
+// A state which has bought the 12 main Infinity Upgrades above. This assumes 40 Infinities at 1 IP each:
+// 34 IP spent on the upgrades, leaving 6 IP unspent. Like the first-Infinity save, this is the state right
+// after a Big Crunch (fresh Infinity, upgrades kept).
+function buildTwelveInfinityUpgrades() {
+  const save = buildFirstInfinity();
+  const totalTime = 4 * 60 * 60 * 1000;
+  // Exactly 5 minutes, as specified for this save. That is under the thresholds of the speed
+  // achievements in its set (37: <= 2 hours, 54: <= 10 minutes) and over 55's <= 1 minute, which is
+  // consistently not in the set.
+  const bestInfinityTime = 5 * 60 * 1000;
+  save.infinityUpgrades = new Set(TWELVE_INFINITY_UPGRADE_IDS);
+  save.infinities = new Decimal(40);
+  save.infinityPoints = new Decimal(6);
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  save.records.totalAntimatter = Decimal.NUMBER_MAX_VALUE.times(40);
+  save.records.bestInfinity.time = bestInfinityTime;
+  save.records.bestInfinity.realTime = bestInfinityTime;
+  save.records.recentInfinities[0] = [bestInfinityTime, bestInfinityTime, DC.D1, DC.D1, ""];
+  save.records.thisEternity.maxIP = new Decimal(40);
+  // This save's achievement set is standalone (see TWELVE_INFINITY_UPGRADES_ACHIEVEMENTS above), so
+  // clear the bits buildFirstInfinity set before applying it, so the result is exactly that set.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, TWELVE_INFINITY_UPGRADES_ACHIEVEMENTS);
+  // Same starting-antimatter rule as the first-Infinity save (see Currency.antimatter.startingValue):
+  // this set contains 21 (100), 37 (5000) and 54 (5e5), but not 55 (5e10) or 78, so the maximum
+  // "start with antimatter" reward is 54's 5e5 antimatter.
+  save.antimatter = new Decimal(5e5);
+  return save;
+}
+
+export const BuiltinSaves = [
+  {
+    id: "first-infinity",
+    name: "First Infinity",
+    description: "The state right after your first Big Crunch: 1 Infinity, 1 unspent Infinity Point, " +
+      "and the 16 Achievements a normal first run earns.",
+    build: buildFirstInfinity
+  },
+  {
+    id: "twelve-infinity-upgrades",
+    name: "12 Infinity Upgrades",
+    description: "All 12 main Infinity Upgrades bought (34 IP spent), with 6 Infinity Points and " +
+      "30 Achievements earned.",
+    build: buildTwelveInfinityUpgrades
+  }
+];
+
+export function findBuiltinSave(id) {
+  return BuiltinSaves.find(save => save.id === id);
+}
+
+// Loads a built-in save into the current save slot, going through the normal import path so that the save
+// is validated, migrated, and stored like any imported save. lastUpdate is set to now so that no offline
+// progress is simulated for the time since the built-in save's creation date.
+export function loadBuiltinSave(id) {
+  const builtin = findBuiltinSave(id);
+  if (!builtin) return;
+  const save = builtin.build();
+  save.lastUpdate = Date.now();
+  GameStorage.import(GameSaveSerializer.serialize(save));
+}

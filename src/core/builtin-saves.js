@@ -140,6 +140,161 @@ function buildTwelveInfinityUpgrades() {
   return save;
 }
 
+// The 17 set Infinity Upgrades of the two saves below: the 12 main ones, the whole skipReset column
+// (20 + 40 + 80 + 300 IP) and ipOffline (1000 IP). The remaining Infinity Upgrade, the repeatable
+// ipMult, is tracked separately in player.IPMultPurchases.
+const SEVENTEEN_INFINITY_UPGRADE_IDS = [
+  ...TWELVE_INFINITY_UPGRADE_IDS,
+  "skipReset1", "skipReset2", "skipReset3", "skipResetGalaxy", "ipOffline"
+];
+
+// Achievements for the 12-Challenges save, exactly as specified by the user: rows 1-4 complete
+// (11-18, 21-28, 31-38, 41-48), plus 54 and 55 - 34 achievements in total.
+const TWELVE_CHALLENGES_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48,
+  54, 55
+];
+
+// Marks all 12 Normal Challenges as completed and sets every stored fastest completion time.
+// NormalChallenge.isCompleted reads the bit (1 << id) for ids 1-12, while bestTimes is indexed
+// [id - 2] (see NormalChallengeState.updateChallengeTime), so the array's 11 entries belong to
+// NC2-NC12 and NC1 simply has no stored time.
+function completeAllNormalChallenges(save, bestTime) {
+  save.challenge.normal.completedBits = 0;
+  for (let id = 1; id <= 12; id++) save.challenge.normal.completedBits |= 1 << id;
+  save.challenge.normal.bestTimes = save.challenge.normal.bestTimes.map(() => bestTime);
+}
+
+// Mirrors UpgradeableAutobuyerState.upgradeInterval: every purchase doubles the cost and multiplies
+// the interval by 0.6, clamped to the 100 ms minimum (hasMaxedInterval is interval <= 100).
+function maxUpgradeableAutobuyerInterval(autobuyerData) {
+  while (autobuyerData.interval > 100) {
+    autobuyerData.cost *= 2;
+    autobuyerData.interval = Math.max(autobuyerData.interval * 0.6, 100);
+  }
+}
+
+// Mirrors AntimatterDimensionAutobuyerState.upgradeBulk: the bulk doubles up to the 512 cap and
+// shares the interval upgrades' cost field, whose cost becomes ceil(2.4 * cost) per purchase.
+function maxAntimatterDimensionAutobuyerBulk(autobuyerData) {
+  while (autobuyerData.bulk < 512) {
+    autobuyerData.bulk = Math.min(autobuyerData.bulk * 2, 512);
+    autobuyerData.cost = Math.ceil(2.4 * autobuyerData.cost);
+  }
+}
+
+// A state with all 12 Normal Challenges completed and 17 Infinity Upgrades bought, right after a Big
+// Crunch. Assumed history: 1000 Infinities, with 3 purchases of the repeatable 2x IP upgrade on top
+// of the set upgrades (34 + 440 + 1000 + 10 + 100 + 1000 = 2584 IP spent in total), leaving the
+// specified 3000 IP unspent - reachable because the x8 IP multiplier makes later crunches worth
+// more than 1 IP each. Unlocking every autobuyer at this stage needs no extra flags beyond the
+// challenge completions themselves (Tickspeed unlocks from NC9, the Antimatter Dimension autobuyers
+// from NC1-NC8, Dimension Boost from NC10, Antimatter Galaxy from NC11 and Big Crunch from NC12);
+// only the slow versions bought with antimatter have isBought flags, on Tickspeed and the
+// Antimatter Dimensions. The Sacrifice autobuyer (Infinity Challenge 2) and everything from
+// Eternity onward do not exist yet at this stage.
+function buildTwelveChallengesCompletion() {
+  const save = baseBuiltinSave();
+  // 2 days of play for the 1000 Infinities and 12 challenge completions; the average run of about
+  // 2.9 minutes is consistent with the 1-minute best Infinity below.
+  const totalTime = 48 * 60 * 60 * 1000;
+  const bestInfinityTime = 60 * 1000;
+  save.infinityUpgrades = new Set(SEVENTEEN_INFINITY_UPGRADE_IDS);
+  save.IPMultPurchases = 3;
+  save.infinities = new Decimal(1000);
+  save.infinityPoints = new Decimal(3000);
+  completeAllNormalChallenges(save, 10 * 60 * 1000);
+  // With skipResetGalaxy bought, a Big Crunch leaves 4 Dimension Boosts and 1 Antimatter Galaxy in
+  // place (see skipResetsIfPossible in dimboost.js), so a post-crunch state starts with them.
+  save.dimensionBoosts = 4;
+  save.galaxies = 1;
+  save.auto.tickspeed.isBought = true;
+  maxUpgradeableAutobuyerInterval(save.auto.tickspeed);
+  for (const autobuyer of save.auto.antimatterDims.all) {
+    autobuyer.isBought = true;
+    maxUpgradeableAutobuyerInterval(autobuyer);
+  }
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // Every one of the 1000 crunches reached at least 1.79e308 antimatter (the pre-Break goal).
+  save.records.totalAntimatter = Decimal.NUMBER_MAX_VALUE.times(1000);
+  save.records.bestInfinity.time = bestInfinityTime;
+  save.records.bestInfinity.realTime = bestInfinityTime;
+  // The most recent crunch, at the best time, gained 8 IP (1 IP times the x8 from 3 ipMult buys).
+  save.records.recentInfinities[0] = [bestInfinityTime, bestInfinityTime, new Decimal(8), DC.D1, ""];
+  save.records.thisEternity.maxIP = new Decimal(3000);
+  applyAchievements(save, TWELVE_CHALLENGES_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): this set contains 55, whose 5e10 reward is
+  // the largest, so a post-crunch state starts with 5e10 antimatter.
+  save.antimatter = new Decimal(5e10);
+  return save;
+}
+
+// The Break Infinity Upgrades costing less than 1e8 IP (see break-infinity-upgrades.js): the six
+// set upgrades below. postGalaxy (5e11), autobuyMaxDimboosts (5e9) and autoBuyerUpgrade (1e15) are
+// all at or above the threshold and stay unbought.
+const CHEAP_BREAK_INFINITY_UPGRADE_IDS = [
+  "totalMult", "currentMult", "infinitiedMult", "achievementMult", "challengeMult", "infinitiedGeneration"
+];
+
+// Achievements for the Break Infinity save, exactly as specified by the user: the 12-Challenges
+// set, the rest of row 5 (51, 52, 53, 56, 57, 58 - 54 and 55 are already in the set), plus 61 -
+// 41 achievements in total. They are consistent with this save's autobuyers: 52 and 53 need every
+// upgradeable autobuyer's interval maxed and 61 needs every Antimatter Dimension bulk at 512.
+const INFINITY_IS_BROKEN_ACHIEVEMENTS = [
+  ...TWELVE_CHALLENGES_ACHIEVEMENTS,
+  51, 52, 53, 56, 57, 58, 61
+];
+
+// Everything in the 12-Challenges save, plus Break Infinity itself: every Break Infinity Upgrade
+// cheaper than 1e8 IP is bought and every autobuyer which exists at this stage is bought out as
+// far as it goes. Assumed history: 10000 Infinities in 7 days (an average of about 60 seconds per
+// run, consistent with the 1-minute best; kept under 8 days so that Achievement 76, which needs
+// 8 days of play, is not satisfied - it is not in this save's set), with roughly 8.2e7 IP spent
+// on the Break Infinity Upgrades (about 3.1e7 on the set upgrades and 5.1e7 on the repeatables
+// below) on top of the previous save's spending, leaving the specified 1e7 IP unspent.
+function buildInfinityIsBroken() {
+  const save = buildTwelveChallengesCompletion();
+  const totalTime = 7 * 24 * 60 * 60 * 1000;
+  save.break = true;
+  save.infinityUpgrades = new Set([...save.infinityUpgrades, ...CHEAP_BREAK_INFINITY_UPGRADE_IDS]);
+  // The repeatable Break Infinity Upgrades, each bought while its next cost is strictly below 1e8:
+  // tickspeedCostMult (1e6, x5 per buy) gets 3 buys before the next costs 1.25e8, dimCostMult
+  // (1e7, x5000) gets 1 buy before the next costs 5e10, and ipGen (1e7, x10) gets 1 buy because
+  // the next would cost exactly 1e8, which is not strictly below 1e8.
+  save.infinityRebuyables = [3, 1, 1];
+  save.infinities = new Decimal(10000);
+  save.infinityPoints = new Decimal(1e7);
+  save.challenge.normal.bestTimes = save.challenge.normal.bestTimes.map(() => 1000);
+  // Buy out every upgradeable autobuyer (the Autobuyers.upgradeable list): on top of the Tickspeed
+  // and Antimatter Dimension intervals the previous save already maxed, max the Dimension Boost,
+  // Antimatter Galaxy and Big Crunch intervals and every Antimatter Dimension bulk. The Sacrifice
+  // autobuyer has no purchasable form at this stage (it unlocks from Infinity Challenge 2, which
+  // has not been played) and the Eternity-era autobuyers do not exist yet, so both are left alone.
+  maxUpgradeableAutobuyerInterval(save.auto.dimBoost);
+  maxUpgradeableAutobuyerInterval(save.auto.galaxy);
+  maxUpgradeableAutobuyerInterval(save.auto.bigCrunch);
+  for (const autobuyer of save.auto.antimatterDims.all) maxAntimatterDimensionAutobuyerBulk(autobuyer);
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // Post-Break crunches can pass the old 1.79e308 goal; this counts each of the 10000 crunches at
+  // exactly that old goal, as a floor.
+  save.records.totalAntimatter = Decimal.NUMBER_MAX_VALUE.times(10000);
+  // The best Infinity stays at 1 minute (still satisfying Achievement 55), now gaining 1e4 IP.
+  save.records.recentInfinities[0] = [60 * 1000, 60 * 1000, new Decimal(1e4), DC.D1, ""];
+  save.records.thisEternity.maxIP = new Decimal(1e7);
+  // Standalone achievement set (see INFINITY_IS_BROKEN_ACHIEVEMENTS), so clear the inherited bits
+  // first, as in buildTwelveInfinityUpgrades.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, INFINITY_IS_BROKEN_ACHIEVEMENTS);
+  // The starting antimatter does not change: 78 is not in this set either, so 55's 5e10 reward is
+  // still the largest and the inherited value is already correct.
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -154,6 +309,20 @@ export const BuiltinSaves = [
     description: "All 12 main Infinity Upgrades bought (34 IP spent), with 6 Infinity Points and " +
       "30 Achievements earned.",
     build: buildTwelveInfinityUpgrades
+  },
+  {
+    id: "twelve-challenges-completion",
+    name: "12 Challenges Completion",
+    description: "All 12 Normal Challenges completed and 17 Infinity Upgrades bought, with " +
+      "1000 Infinities, 3000 Infinity Points and 34 Achievements earned.",
+    build: buildTwelveChallengesCompletion
+  },
+  {
+    id: "infinity-is-broken",
+    name: "Infinity is Broken",
+    description: "Infinity is broken and every Break Infinity Upgrade cheaper than 1e8 IP is " +
+      "bought, with 10000 Infinities, 1e7 Infinity Points and 41 Achievements earned.",
+    build: buildInfinityIsBroken
   }
 ];
 

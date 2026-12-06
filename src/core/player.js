@@ -796,6 +796,9 @@ window.player = {
     forceCloudOverwrite: false,
     syncSaveIntervals: true,
     hotkeys: true,
+    // "Antimatter Dimensions boosted" mod: when true, the Max All buttons act as persistent ON/OFF
+    // toggles; when false, they use the original behavior of buying Max All once per click
+    maxAllToggle: true,
     themeClassic: "Normal",
     themeModern: "Normal",
     updateRate: 33,

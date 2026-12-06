@@ -32,6 +32,7 @@ export default {
       multiplierText: "",
       isFullyAutomated: false,
       isMaxAllToggleOn: false,
+      isMaxAllToggleMode: true,
     };
   },
   computed: {
@@ -44,6 +45,10 @@ export default {
   },
   methods: {
     maxAll() {
+      if (!player.options.maxAllToggle) {
+        maxAll();
+        return;
+      }
       player.maxAllToggles.antimatter = !player.maxAllToggles.antimatter;
       this.isMaxAllToggleOn = player.maxAllToggles.antimatter;
     },
@@ -76,6 +81,7 @@ export default {
     },
     update() {
       this.isMaxAllToggleOn = player.maxAllToggles.antimatter;
+      this.isMaxAllToggleMode = player.options.maxAllToggle;
       this.hasDimensionBoosts = player.dimensionBoosts > 0;
       this.buyUntil10 = player.buyUntil10;
       this.hasContinuum = Laitela.continuumUnlocked;
@@ -127,10 +133,10 @@ export default {
       </PrimaryButton>
       <button
         class="o-primary-btn l-button-container o-max-all-toggle"
-        :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
+        :class="{ 'o-max-all-toggle--active': isMaxAllToggleMode && isMaxAllToggleOn }"
         @click="maxAll"
       >
-        Max All (M): {{ isMaxAllToggleOn ? "ON" : "OFF" }}
+        Max All (M){{ isMaxAllToggleMode ? `: ${isMaxAllToggleOn ? "ON" : "OFF"}` : "" }}
       </button>
     </div>
     <span>{{ multiplierText }}</span>

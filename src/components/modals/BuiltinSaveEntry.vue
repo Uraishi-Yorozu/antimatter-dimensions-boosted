@@ -27,7 +27,7 @@ export default {
         {{ builtinSave.name }}
       </h3>
       <PrimaryButton
-        class="o-primary-btn--width-medium"
+        class="o-primary-btn--width-medium c-builtin-save-entry__import-btn"
         @click="load"
       >
         Import
@@ -42,9 +42,16 @@ export default {
   align-items: center;
   justify-content: center;
   gap: 1rem;
+  width: 100%;
 }
 
 .c-builtin-save-entry__name {
   margin: 0;
+  white-space: nowrap;
+}
+
+.c-builtin-save-entry__import-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 </style>

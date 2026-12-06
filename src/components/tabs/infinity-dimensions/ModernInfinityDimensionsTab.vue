@@ -30,6 +30,7 @@ export default {
       creditsClosed: false,
       showLockedDimCostNote: true,
       isMaxAllToggleOn: false,
+      isMaxAllToggleMode: true,
     };
   },
   computed: {
@@ -41,6 +42,7 @@ export default {
   methods: {
     update() {
       this.isMaxAllToggleOn = player.maxAllToggles.infinity;
+      this.isMaxAllToggleMode = player.options.maxAllToggle;
       this.showLockedDimCostNote = !InfinityDimension(8).isUnlocked;
       this.isEC9Running = EternityChallenge(9).isRunning;
       this.infinityPower.copyFrom(Currency.infinityPower);
@@ -68,6 +70,12 @@ export default {
       this.creditsClosed = GameEnd.creditsEverClosed;
     },
     maxAll() {
+      if (!player.options.maxAllToggle) {
+        if (!EternityChallenge(8).isRunning && !ImaginaryUpgrade(15).isLockingMechanics) {
+          InfinityDimensions.buyMax();
+        }
+        return;
+      }
       player.maxAllToggles.infinity = !player.maxAllToggles.infinity;
       this.isMaxAllToggleOn = player.maxAllToggles.infinity;
     },
@@ -87,10 +95,10 @@ export default {
       <PrimaryButton
         v-if="!isEC8Running"
         class="o-primary-btn--subtab-option o-max-all-toggle"
-        :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
+        :class="{ 'o-max-all-toggle--active': isMaxAllToggleMode && isMaxAllToggleOn }"
         @click="maxAll"
       >
-        Max all: {{ isMaxAllToggleOn ? "ON" : "OFF" }}
+        Max all{{ isMaxAllToggleMode ? `: ${isMaxAllToggleOn ? "ON" : "OFF"}` : "" }}
       </PrimaryButton>
       <PrimaryButton
         v-if="isAnyAutobuyerUnlocked && !isEC8Running"

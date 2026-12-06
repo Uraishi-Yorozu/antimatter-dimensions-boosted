@@ -126,7 +126,7 @@ export default {
         <span v-else>Dimensional Sacrifice Disabled ({{ disabledCondition }})</span>
       </PrimaryButton>
       <button
-        class="o-primary-btn l-button-container"
+        class="o-primary-btn l-button-container o-max-all-toggle"
         :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
         @click="maxAll"
       >
@@ -164,6 +164,11 @@ export default {
   width: 100px;
   height: 30px;
   padding: 0;
+}
+
+.o-max-all-toggle {
+  min-width: 16rem;
+  white-space: nowrap;
 }
 
 .o-max-all-toggle--active {

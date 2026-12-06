@@ -14,6 +14,7 @@ export default {
       sacrificeBoost: new Decimal(0),
       disabledCondition: "",
       isMaxAllToggleOn: false,
+      isMaxAllToggleMode: true,
     };
   },
   computed: {
@@ -24,6 +25,7 @@ export default {
   methods: {
     update() {
       this.isMaxAllToggleOn = player.maxAllToggles.antimatter;
+      this.isMaxAllToggleMode = player.options.maxAllToggle;
       const isSacrificeUnlocked = Sacrifice.isVisible;
       this.isSacrificeUnlocked = isSacrificeUnlocked;
       if (!isSacrificeUnlocked) return;
@@ -36,6 +38,10 @@ export default {
       sacrificeBtnClick();
     },
     maxAll() {
+      if (!player.options.maxAllToggle) {
+        maxAll();
+        return;
+      }
       player.maxAllToggles.antimatter = !player.maxAllToggles.antimatter;
       this.isMaxAllToggleOn = player.maxAllToggles.antimatter;
     }
@@ -61,10 +67,10 @@ export default {
     </PrimaryButton>
     <PrimaryButton
       class="o-primary-btn--buy-max o-max-all-toggle"
-      :class="{ 'o-max-all-toggle--active': isMaxAllToggleOn }"
+      :class="{ 'o-max-all-toggle--active': isMaxAllToggleMode && isMaxAllToggleOn }"
       @click="maxAll"
     >
-      Max all (M): {{ isMaxAllToggleOn ? "ON" : "OFF" }}
+      Max all (M){{ isMaxAllToggleMode ? `: ${isMaxAllToggleOn ? "ON" : "OFF"}` : "" }}
     </PrimaryButton>
   </div>
 </template>

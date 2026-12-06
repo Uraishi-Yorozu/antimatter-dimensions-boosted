@@ -22,13 +22,29 @@ export default {
 
 <template>
   <div class="l-modal-options__save-record">
-    <h3>{{ builtinSave.name }}</h3>
-    <span>{{ builtinSave.description }}</span>
-    <PrimaryButton
-      class="o-primary-btn--width-medium"
-      @click="load"
-    >
-      Load
-    </PrimaryButton>
+    <div class="c-builtin-save-entry__row">
+      <h3 class="c-builtin-save-entry__name">
+        {{ builtinSave.name }}
+      </h3>
+      <PrimaryButton
+        class="o-primary-btn--width-medium"
+        @click="load"
+      >
+        Import
+      </PrimaryButton>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.c-builtin-save-entry__row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.c-builtin-save-entry__name {
+  margin: 0;
+}
+</style>

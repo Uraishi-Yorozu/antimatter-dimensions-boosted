@@ -940,6 +940,12 @@ export function simulateTime(seconds, real, fast) {
 
   let totalGameTime;
 
+  // "Antimatter Dimensions boosted" mod: the offline-only IP/EP gains below are calculated from real elapsed
+  // time outside of gameLoop(), so the x100 boost does not reach them through getGameSpeedupFactor(). Apply
+  // the same x100 to their time inputs while the boost is on. (Not applied while Eternity Challenge 12 is
+  // running, matching getGameSpeedupFactor(), which returns a fixed speed there.)
+  const boostedOfflineFactor = player.boostedSpeed && !EternityChallenge(12).isRunning ? 100 : 1;
+
   if (BlackHoles.areUnlocked && !BlackHoles.arePaused) {
     totalGameTime = BlackHoles.calculateGameTimeFromRealTime(seconds, BlackHoles.calculateSpeedups());
   } else {
@@ -954,11 +960,12 @@ export function simulateTime(seconds, real, fast) {
   } else if (infinitiedMilestone.gt(0)) {
     Currency.infinities.add(infinitiedMilestone);
   } else {
-    Currency.eternityPoints.add(getOfflineEPGain(seconds * 1000));
+    Currency.eternityPoints.add(getOfflineEPGain(seconds * 1000 * boostedOfflineFactor));
   }
 
   if (InfinityUpgrade.ipOffline.isBought && player.options.offlineProgress) {
-    Currency.infinityPoints.add(player.records.thisEternity.bestIPMsWithoutMaxAll.times(seconds * 1000 / 2));
+    Currency.infinityPoints.add(player.records.thisEternity.bestIPMsWithoutMaxAll.times(
+      seconds * 1000 * boostedOfflineFactor / 2));
   }
 
   EventHub.dispatch(GAME_EVENT.OFFLINE_CURRENCY_GAINED);

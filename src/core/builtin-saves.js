@@ -7,6 +7,12 @@ import { deepmergeAll } from "@/utility/deepmerge";
 // build() function returning a player object (start from a clone of Player.defaultStart and apply the
 // differences for the desired game state). The "Load built-in saves" button, the selection modal, the
 // confirmation modal, and the loading logic are all driven by this list and need no changes.
+//
+// The selection modal paginates this list by game progression: set `pageBreakBefore: true` on an entry
+// to start a new page at that entry, so page sizes are arbitrary. As a hard cap, no page holds more
+// than BUILTIN_SAVES_MAX_PER_PAGE entries - a longer run between manual breaks is split automatically.
+// The first six saves are all on page 1; the next save added should carry pageBreakBefore to start
+// page 2.
 
 // Both built-in saves were "created" at 2026-12-01 00:00 Asia/Tokyo.
 const BUILTIN_SAVE_CREATED_TIME = 1796050800000;
@@ -524,6 +530,28 @@ export const BuiltinSaves = [
     build: buildBeforeReplicanti
   }
 ];
+
+// Hard cap on entries per page in the selection modal; manual page breaks (pageBreakBefore) can make
+// pages smaller than this, never larger.
+export const BUILTIN_SAVES_MAX_PER_PAGE = 10;
+
+// Groups a flat list of built-in saves into pages: a new page starts at each entry with
+// pageBreakBefore set, and any run longer than the cap is split into chunks of at most the cap.
+export function groupBuiltinSavesIntoPages(saves) {
+  const pages = [];
+  let page = [];
+  for (const save of saves) {
+    if ((save.pageBreakBefore && page.length > 0) || page.length >= BUILTIN_SAVES_MAX_PER_PAGE) {
+      pages.push(page);
+      page = [];
+    }
+    page.push(save);
+  }
+  if (page.length > 0) pages.push(page);
+  return pages;
+}
+
+export const BuiltinSavePages = groupBuiltinSavesIntoPages(BuiltinSaves);
 
 export function findBuiltinSave(id) {
   return BuiltinSaves.find(save => save.id === id);

@@ -676,6 +676,131 @@ function buildSixEternities() {
   return save;
 }
 
+// Achievements for the Milestone-Completion save, exactly as specified by the user: rows 1-10
+// complete except 107 (eternity with less than 10 Infinities), which is deliberately excluded -
+// 79 in total. The records in the builder are kept consistent with this set: 102 needs every
+// Eternity Milestone (the last is at 1000 Eternities), 103 reaching 1e1000 Infinity Points, and
+// 104 an Eternity in at most 30 seconds.
+const MILESTONE_COMPLETION_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48,
+  51, 52, 53, 54, 55, 56, 57, 58,
+  61, 62, 63, 64, 65, 66, 67, 68,
+  71, 72, 73, 74, 75, 76, 77, 78,
+  81, 82, 83, 84, 85, 86, 87, 88,
+  91, 92, 93, 94, 95, 96, 97, 98,
+  101, 102, 103, 104, 105, 106, 108
+];
+
+// The state immediately after the 1000th Eternity, when the last Eternity Milestone
+// (autoInfinities) is reached: 1000 Eternities, 1e7 Eternity Points on hand, 43 Time Theorems
+// bought (10 with antimatter, 10 with Infinity Points, 23 with Eternity Points), and rows 1-10
+// of Achievements complete except 107. Total play time is exactly 21 days, four days after the
+// Six-Eternities save's 17.
+//
+// With every milestone reached, the Eternity reset (see eternity() in eternity.js) keeps far
+// more than it did at 6 Eternities: Infinity stays broken with all 26 Infinity and Break
+// Infinity Upgrades and their repeatables at their caps (keepBreakUpgrades,
+// playerInfinityUpgradesOnReset), all Normal Challenge completions and the bought-out
+// autobuyers are kept (keepAutobuyers), and Replicanti starts unlocked (unlockReplicanti).
+// Some things still reset regardless of milestones: Infinity Challenge completions are cleared
+// (initializeChallengeCompletions; autoIC re-completes them as their antimatter requirements
+// are reached again during the run, and also keeps the Sacrifice autobuyer unlocked), all
+// Infinity Dimensions are locked and unbought again (InfinityDimensions.fullReset), Replicanti
+// amount, galaxies and upgrades reset (Replicanti.reset), the repeatable 2x IP upgrade is back
+// to 0 purchases, and Infinities and Infinity Points are 0. No Eternity Challenge has been
+// completed - their unlock studies sit behind Time Study 171, far beyond this save's 43
+// theorems - and Time Dilation is likewise locked (its unlock study alone costs 5000 theorems).
+function buildMilestoneCompletion() {
+  const save = buildSixEternities();
+  const totalTime = 21 * 24 * 60 * 60 * 1000;
+  save.eternities = new Decimal(1000);
+  // The 1000th Eternity gained 1e6 Eternity Points on top of the 9e6 already held, for the
+  // specified 1e7 on hand. The next Eternity-Point Time Theorem would cost 2^23 = 8388608 EP,
+  // which is affordable, but the specified purchase counts are kept as they are.
+  save.eternityPoints = new Decimal(1e7);
+  save.infinityUpgrades = new Set([...SEVENTEEN_INFINITY_UPGRADE_IDS, ...ALL_BREAK_INFINITY_UPGRADE_IDS]);
+  save.infinityRebuyables = [8, 7, 10];
+  // Replicanti starts unlocked from its milestone, with amount, galaxies and upgrades reset
+  // exactly as Replicanti.reset leaves them.
+  save.replicanti = {
+    unl: true,
+    amount: DC.D1,
+    timer: 0,
+    chance: 0.01,
+    chanceCost: DC.E150,
+    interval: 1000,
+    intervalCost: DC.E140,
+    boughtGalaxyCap: 0,
+    galaxies: 0,
+    galCost: DC.E170
+  };
+  // Time Dimensions 1-4 bought as far as 1e7 Eternity Points reasonably reaches (base costs
+  // 1 / 5 / 100 / 1000 EP, cost multipliers x3 / x9 / x27 / x81 per purchase): 15, 7, 4 and 3
+  // purchases, leaving next costs above the 1e7 on hand. Purchases persist through Eternity
+  // and each gives exactly 1 Time Dimension, so amount equals bought after the reset. The
+  // 5th-8th Time Dimensions need Time Dilation studies and stay unbought at their base costs.
+  const timeDimensionPurchases = [15, 7, 4, 3];
+  const timeDimensionNextCosts = [new Decimal(14348907), new Decimal(23914845),
+    new Decimal(53144100), new Decimal(531441000)];
+  for (let tier = 0; tier < timeDimensionPurchases.length; tier++) {
+    const dimension = save.dimensions.time[tier];
+    const bought = timeDimensionPurchases[tier];
+    dimension.bought = bought;
+    dimension.amount = new Decimal(bought);
+    dimension.cost = timeDimensionNextCosts[tier];
+  }
+  // 43 Time Theorems bought as specified: 10 with antimatter (the 10th cost 1e200000
+  // antimatter), 10 with Infinity Points (the 10th cost 1e900 IP) and 23 with Eternity Points.
+  // They are spent exactly on the active path with both early branches bought out: 11, 21, 22,
+  // 31, 32, 41, 42, 51, 61, 71, 81, 91, 101 (costs 1, 3, 2, 3, 2, 4, 6, 3, 3, 4, 4, 4, 4 = 43),
+  // leaving no theorem unspent. The next study on the path, 111, costs 12 more.
+  save.timestudy.amBought = 10;
+  save.timestudy.ipBought = 10;
+  save.timestudy.epBought = 23;
+  save.timestudy.maxTheorem = new Decimal(43);
+  save.timestudy.theorem = DC.D0;
+  save.timestudy.studies = [11, 21, 22, 31, 32, 41, 42, 51, 61, 71, 81, 91, 101];
+  // The first three Eternity Upgrades (costs 5, 10 and 5e4 EP) are bought; the rest cost
+  // 1e16 EP and up, far above the 1e7 on hand. The repeatable 5x EP multiplier (base cost
+  // 500 EP, x50 per purchase) has 3 purchases, leaving its next cost at 6.25e7 EP.
+  save.eternityUpgrades = new Set([1, 2, 3]);
+  save.epmultUpgrades = 3;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // The fastest Eternity took exactly 30 seconds, satisfying Achievement 104 (at most 30
+  // seconds) without satisfying 113 (at most 250 ms, not in this save's set). The 1000th
+  // Eternity itself took 1 minute and gained the 1e6 Eternity Points from the accounting
+  // above. (As in the earlier Eternity saves, bestEternity.realTime is set even though vanilla
+  // leaves it at Number.MAX_VALUE, so the record reads coherently.)
+  save.records.bestEternity.time = 30 * 1000;
+  save.records.bestEternity.realTime = 30 * 1000;
+  save.records.recentEternities[0] = [60 * 1000, 60 * 1000, new Decimal(1e6), DC.D1, "", DC.D0];
+  // Peak records cover the Time Theorem purchases and Achievement 103: 1e200000 antimatter
+  // and 1e1000 Infinity Points, with the best IP-per-minute rate from that 1e1000-IP crunch in
+  // a 0.1-second run. Peak Eternity Points held is the 1e7 on hand, and the best
+  // single-Eternity gain is the 1000th Eternity's 1e6. Total antimatter counts a few peak
+  // runs. thisEternity.maxAM stays at the starting value and maxIP at 0, as the reset leaves
+  // them.
+  save.records.totalAntimatter = Decimal.pow10(200000).times(2);
+  save.records.thisReality.time = totalTime;
+  save.records.thisReality.realTime = totalTime;
+  save.records.thisReality.maxAM = Decimal.pow10(200000);
+  save.records.thisReality.maxIP = Decimal.pow10(1000);
+  save.records.thisReality.maxEP = new Decimal(1e7);
+  save.records.bestReality.bestEP = new Decimal(1e6);
+  save.records.bestInfinity.bestIPminReality = Decimal.pow10(1002);
+  // Standalone achievement set (see MILESTONE_COMPLETION_ACHIEVEMENTS), so clear the inherited
+  // bits first.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, MILESTONE_COMPLETION_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): no row 10 reward raises it, so 78's
+  // 5e25 reward is still the largest, already applied by the inherited builder.
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -734,6 +859,14 @@ export const BuiltinSaves = [
       "bought once each, 4 Eternity Points and 12 Time Theorems, and the first nine rows of " +
       "Achievements complete.",
     build: buildSixEternities
+  },
+  {
+    id: "milestone-completion",
+    name: "Milestone Completion",
+    description: "The state right after your 1000th Eternity, with every Eternity Milestone " +
+      "reached, 1e7 Eternity Points, 43 Time Theorems, and the first ten rows of Achievements " +
+      "complete except 107.",
+    build: buildMilestoneCompletion
   }
 ];
 

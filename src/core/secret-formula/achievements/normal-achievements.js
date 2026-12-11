@@ -93,7 +93,13 @@ export const normalAchievements = [
     name: "Boosting to the max",
     get description() { return `Buy ${formatInt(10)} Dimension Boosts.`; },
     checkRequirement: () => DimBoost.purchasedBoosts >= 10,
-    checkEvent: GAME_EVENT.DIMBOOST_AFTER
+    checkEvent: GAME_EVENT.DIMBOOST_AFTER,
+    get reward() {
+      return `The multiplier from Dimension Boosts to Antimatter Dimensions is increased by ` +
+        `${formatPercents(0.01)} per Dimension Boost you have, up to ${formatInt(100)} Dimension Boosts.`;
+    },
+    effect: () => 1 + Math.min(DimBoost.purchasedBoosts, 100) * 0.01,
+    formatEffect: value => `${formatX(value, 2, 2)}`
   },
   {
     id: 26,

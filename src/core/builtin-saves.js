@@ -392,6 +392,94 @@ function buildBeforeIC2() {
   return save;
 }
 
+// Achievements for the Before-Replicanti save: rows 1-7 complete (11-18, 21-28, 31-38, 41-48,
+// 51-58, 61-68, 71-78), plus 82 and 87 - 58 in total. 82 (complete all 8 Infinity Challenges)
+// follows from every Infinity Challenge being completed below, and 87 needs more than 2 million
+// Infinities. The records in the builder are kept consistent with the row-8 achievements which
+// are not in this set: 81 needs Infinity Challenge 5 beaten in at most 15 seconds, 84 reaching
+// 1e35000 antimatter, and 85 a Big Crunch worth 1e150 Infinity Points.
+const BEFORE_REPLICANTI_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48,
+  51, 52, 53, 54, 55, 56, 57, 58,
+  61, 62, 63, 64, 65, 66, 67, 68,
+  71, 72, 73, 74, 75, 76, 77, 78,
+  82, 87
+];
+
+// Everything in the Before-IC2 save, further along: all 8 Infinity Challenges are completed (so
+// the Sacrifice autobuyer, Infinity Challenge 2's reward, is unlocked), the first five Infinity
+// Dimensions are unlocked, and the save holds exactly the 1e140 IP that unlocking Replicanti
+// costs - but Replicanti itself is not unlocked yet. Assumed history: 3000000 Infinities in
+// exactly 12 days (the passive Infinity generation from the 0.1-second best Infinity makes the
+// count reachable in that time), with 1e140 IP unspent. The repeatable 2x IP upgrade has 140
+// purchases: its cost is 10^(purchases + 1) IP at this stage (see InfinityIPMultUpgrade.cost),
+// so the next purchase would cost 1e141 IP, more than the 1e140 on hand.
+function buildBeforeReplicanti() {
+  const save = buildBeforeIC2();
+  save.IPMultPurchases = 140;
+  save.infinities = new Decimal(3000000);
+  save.infinityPoints = Decimal.pow10(140);
+  // All 8 Infinity Challenges completed (bit 1 << id, bestTimes indexed [id - 1]). Every best
+  // time is 1 second except Infinity Challenge 5's, which is exactly 20 seconds: Achievement 81
+  // (beat IC5 in at most 15 seconds) is not in this save's set, so its time must stay above that.
+  save.challenge.infinity.completedBits = 0;
+  for (let id = 1; id <= 8; id++) save.challenge.infinity.completedBits |= 1 << id;
+  save.challenge.infinity.bestTimes = save.challenge.infinity.bestTimes.map(
+    (time, index) => (index === 4 ? 20000 : 1000)
+  );
+  // Infinity Dimensions 1-5 unlocked. The first four are bought as far as 1e140 IP reasonably
+  // reaches (base costs 1e8 / 1e9 / 1e10 / 1e20 IP, cost multipliers x1e3 / x1e6 / x1e8 / x1e10
+  // per purchase): 45, 22, 17 and 13 purchases, leaving next costs of 1e143, 1e141, 1e146 and
+  // 1e150 IP. The 5th is unlocked but not bought: its first purchase costs exactly 1e140 IP,
+  // the save's whole holdings, which are being saved for the Replicanti unlock. Each purchase
+  // gives 10 dimensions, and a Big Crunch resets each amount to its baseAmount, so amount
+  // equals baseAmount in this post-crunch state. The 6th Infinity Dimension (unlock requirement
+  // 1e45000 antimatter) stays locked; reaching it would also have earned Achievement 84
+  // (1e35000 antimatter), which is not in this save's set.
+  const infinityDimensionBaseCosts = [DC.E8, DC.E9, DC.E10, DC.E20, DC.E140];
+  const infinityDimensionCostMultipliers = [1e3, 1e6, 1e8, 1e10, 1e15];
+  const infinityDimensionPurchases = [45, 22, 17, 13, 0];
+  for (let tier = 0; tier < infinityDimensionPurchases.length; tier++) {
+    const dimension = save.dimensions.infinity[tier];
+    const bought = infinityDimensionPurchases[tier];
+    dimension.isUnlocked = true;
+    dimension.bought = bought;
+    dimension.baseAmount = bought * 10;
+    dimension.amount = new Decimal(bought * 10);
+    dimension.cost = infinityDimensionBaseCosts[tier]
+      .times(Decimal.pow(infinityDimensionCostMultipliers[tier], bought));
+  }
+  // Replicanti is not unlocked yet, even though the save holds exactly its 1e140 IP unlock cost.
+  save.replicanti.unl = false;
+  // The most recent run is the 0.1-second best Infinity, gaining 1e139 IP - below the 1e150 IP
+  // of Achievement 85, which is not in this save's set, and still far past Achievement 62's
+  // 1e8 IP per minute. The best Infinity is inherited unchanged; total play time is exactly
+  // 12 days, as specified.
+  const totalTime = 12 * 24 * 60 * 60 * 1000;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  save.records.recentInfinities[0] = [100, 100, Decimal.pow10(139), DC.D1, ""];
+  // Peak antimatter of exactly 1e30000 meets the 5th Infinity Dimension's unlock requirement
+  // while staying below Achievement 84's 1e35000; total antimatter counts a few such peak runs.
+  // The current run has only just started, at the starting antimatter below.
+  save.records.totalAntimatter = Decimal.pow10(30000).times(2);
+  save.records.thisEternity.maxAM = Decimal.pow10(30000);
+  save.records.thisReality.maxAM = Decimal.pow10(30000);
+  save.records.thisEternity.maxIP = Decimal.pow10(140);
+  save.records.thisReality.maxIP = Decimal.pow10(140);
+  // Standalone achievement set (see BEFORE_REPLICANTI_ACHIEVEMENTS), so clear the inherited
+  // bits first.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, BEFORE_REPLICANTI_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): this set contains 78, whose 5e25 reward
+  // is the largest, so a post-crunch state starts with 5e25 antimatter.
+  save.antimatter = new Decimal(5e25);
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -427,6 +515,13 @@ export const BuiltinSaves = [
     description: "Every Break Infinity Upgrade bought out and Infinity Challenge 1 completed, " +
       "with 100000 Infinities, 1e40 Infinity Points and 55 Achievements earned.",
     build: buildBeforeIC2
+  },
+  {
+    id: "before-replicanti",
+    name: "Before Replicanti",
+    description: "All 8 Infinity Challenges completed and exactly enough Infinity Points to " +
+      "unlock Replicanti, with 3000000 Infinities, 1e140 Infinity Points and 58 Achievements earned.",
+    build: buildBeforeReplicanti
   }
 ];
 

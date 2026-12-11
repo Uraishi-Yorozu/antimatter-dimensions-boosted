@@ -295,6 +295,103 @@ function buildInfinityIsBroken() {
   return save;
 }
 
+// All nine set Break Infinity Upgrades, including the three expensive ones the previous save
+// left unbought: postGalaxy (5e11 IP), autobuyMaxDimboosts (5e9) and autoBuyerUpgrade (1e15).
+const ALL_BREAK_INFINITY_UPGRADE_IDS = [
+  "totalMult", "currentMult", "postGalaxy", "infinitiedMult", "achievementMult", "challengeMult",
+  "infinitiedGeneration", "autobuyMaxDimboosts", "autoBuyerUpgrade"
+];
+
+// Achievements for the Before-IC2 save, exactly as specified by the user: rows 1-6 complete
+// (11-18, 21-28, 31-38, 41-48, 51-58, 61-68), plus 71, 72, 73, 74, 76, 77 and 78 - 55 in total.
+// 75 (unlock the 4th Infinity Dimension) is deliberately excluded, matching the Infinity
+// Dimensions below. The records in the builder are kept consistent with this set: 76 needs 8 days
+// of play, 78 an Infinity in at most 250 ms, 74 a Normal Challenge time sum under 5 seconds
+// (65 needs under 3 minutes), 73 reaching 9.9999e9999 antimatter, and 62 a run worth at least
+// 1e8 IP per minute.
+const BEFORE_IC2_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48,
+  51, 52, 53, 54, 55, 56, 57, 58,
+  61, 62, 63, 64, 65, 66, 67, 68,
+  71, 72, 73, 74, 76, 77, 78
+];
+
+// Everything in the Break Infinity save, further along: every Break Infinity Upgrade is bought
+// out (all nine set upgrades and the three repeatables at their caps of 8, 7 and 10), Infinity
+// Challenge 1 is completed - but not IC2, whose Sacrifice autobuyer reward is therefore still
+// locked - and the first three Infinity Dimensions are unlocked and bought. Assumed history:
+// 100000 Infinities in exactly 10 days (satisfying Achievement 76, which needs 8 days of play
+// and is in this save's set),
+// with 1e40 IP unspent. The repeatable 2x IP upgrade has 40 purchases: its cost is
+// 10^(purchases + 1) IP at this stage (see InfinityIPMultUpgrade.cost), so the next purchase
+// would cost 1e41 IP, more than the 1e40 on hand. Replicanti stays locked; unlocking it costs
+// 1e140 IP, far above this save's holdings.
+function buildBeforeIC2() {
+  const save = buildInfinityIsBroken();
+  const totalTime = 10 * 24 * 60 * 60 * 1000;
+  save.infinityUpgrades = new Set([...SEVENTEEN_INFINITY_UPGRADE_IDS, ...ALL_BREAK_INFINITY_UPGRADE_IDS]);
+  save.infinityRebuyables = [8, 7, 10];
+  save.IPMultPurchases = 40;
+  save.infinities = new Decimal(100000);
+  save.infinityPoints = Decimal.pow10(40);
+  // Fastest Normal Challenge times of 100 ms each: the 11 stored times sum to 1.1 seconds,
+  // satisfying Achievements 74 (under 5 seconds) and 65 (under 3 minutes).
+  save.challenge.normal.bestTimes = save.challenge.normal.bestTimes.map(() => 100);
+  // Only Infinity Challenge 1 is completed (bit 1 << id, bestTimes indexed [id - 1]); its best
+  // time is 1 second and the other seven challenges have no recorded time.
+  save.challenge.infinity.completedBits = 1 << 1;
+  save.challenge.infinity.bestTimes = save.challenge.infinity.bestTimes.map(
+    (time, index) => (index === 0 ? 1000 : Number.MAX_VALUE)
+  );
+  // Infinity Dimensions 1-3 unlocked and bought as far as 1e40 IP reasonably reaches (base costs
+  // 1e8 / 1e9 / 1e10 IP, cost multipliers x1e3 / x1e6 / x1e8 per purchase): 11, 6 and 4 purchases,
+  // leaving next costs of 1e41, 1e45 and 1e42 IP. Each purchase gives 10 dimensions, and a Big
+  // Crunch resets each amount to its baseAmount, so amount equals baseAmount in this post-crunch
+  // state. The 4th Infinity Dimension (unlock requirement 1e10500 antimatter) stays locked,
+  // matching Achievement 75's absence.
+  const infinityDimensionPurchases = [11, 6, 4];
+  for (let tier = 0; tier < infinityDimensionPurchases.length; tier++) {
+    const dimension = save.dimensions.infinity[tier];
+    const bought = infinityDimensionPurchases[tier];
+    dimension.isUnlocked = true;
+    dimension.bought = bought;
+    dimension.baseAmount = bought * 10;
+    dimension.amount = new Decimal(bought * 10);
+    dimension.cost = dimension.cost.times(Decimal.pow([1e3, 1e6, 1e8][tier], bought));
+  }
+  // A Big Crunch resets Infinity Power to 0 (InfinityDimensions.resetAmount), so even though
+  // Achievements 63 and 77 were earned in earlier runs, it starts this run at 0 and the unlocked
+  // Infinity Dimensions rebuild it.
+  save.infinityPower = DC.D0;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // The best Infinity is exactly 0.1 seconds, as specified, satisfying Achievement 78 (at most
+  // 250 ms). The most recent run is that same run, gaining 1e39 IP, which also puts the best
+  // IP-per-minute rate (computed from recentInfinities) far past Achievement 62's 1e8.
+  save.records.bestInfinity.time = 100;
+  save.records.bestInfinity.realTime = 100;
+  save.records.recentInfinities[0] = [100, 100, Decimal.pow10(39), DC.D1, ""];
+  // Peak antimatter of 1e10000 satisfies Achievement 73 (9.9999e9999) while staying below the
+  // 4th Infinity Dimension's 1e10500 unlock requirement; total antimatter counts a few such
+  // peak runs. The current run has only just started, at the starting antimatter below.
+  save.records.totalAntimatter = Decimal.pow10(10000).times(2);
+  save.records.thisInfinity.maxAM = new Decimal(5e25);
+  save.records.thisEternity.maxAM = Decimal.pow10(10000);
+  save.records.thisReality.maxAM = Decimal.pow10(10000);
+  save.records.thisEternity.maxIP = Decimal.pow10(40);
+  save.records.thisReality.maxIP = Decimal.pow10(40);
+  // Standalone achievement set (see BEFORE_IC2_ACHIEVEMENTS), so clear the inherited bits first.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, BEFORE_IC2_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): this set contains 78, whose 5e25 reward
+  // is the largest, so a post-crunch state starts with 5e25 antimatter.
+  save.antimatter = new Decimal(5e25);
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -323,6 +420,13 @@ export const BuiltinSaves = [
     description: "Infinity is broken and every Break Infinity Upgrade cheaper than 1e8 IP is " +
       "bought, with 10000 Infinities, 1e7 Infinity Points and 41 Achievements earned.",
     build: buildInfinityIsBroken
+  },
+  {
+    id: "before-ic2",
+    name: "Before IC2",
+    description: "Every Break Infinity Upgrade bought out and Infinity Challenge 1 completed, " +
+      "with 100000 Infinities, 1e40 Infinity Points and 55 Achievements earned.",
+    build: buildBeforeIC2
   }
 ];
 

@@ -573,6 +573,109 @@ function buildFirstEternity() {
   return save;
 }
 
+// The state immediately after the 6th Eternity, with the 1st and 2nd Time Dimensions then bought
+// once each and nothing else done in the new run yet: 6 Eternities, 4 Eternity Points left over,
+// 12 Time Theorems bought (5 with antimatter, 5 with Infinity Points, 2 with Eternity Points),
+// and the same achievements as the First-Eternity save (rows 1-9 complete). Total play time is
+// exactly 17 days, three days after the First-Eternity save's 14.
+//
+// The Eternity Milestones reached at 6 Eternities (see eternity-milestones.js) soften the reset
+// compared to the first Eternity: autobuyerIPMult (1), keepAutobuyers (2: start with all Normal
+// Challenges complete, all normal autobuyers, and Infinity broken), autobuyerReplicantiGalaxy
+// (3), keepInfinityUpgrades (4: start with all Infinity Upgrades), bigCrunchModes (5) and
+// autoEP (6). So compared to the First-Eternity save, this one keeps Infinity broken, the 17
+// regular Infinity Upgrades (playerInfinityUpgradesOnReset), all Normal Challenge completions
+// (initializeChallengeCompletions), the bought-out autobuyers (their reset() returns early), and
+// starts with 4 Dimension Boosts and 1 Antimatter Galaxy (initializeResourcesAfterEternity).
+// Not yet reached are autoIC (7, so Infinity Challenge completions are still cleared and the
+// Sacrifice autobuyer is locked again), keepBreakUpgrades (8, so the Break Infinity Upgrades
+// and their repeatables are gone) and unlockReplicanti (10, so Replicanti is locked again with
+// its upgrades reset). All Infinity Dimensions are likewise locked and unbought again
+// (InfinityDimensions.fullReset), the repeatable 2x IP upgrade is back to 0 purchases, and
+// Infinities and Infinity Points are 0. Time Dimension purchases persist through Eternity
+// (resetTimeDimensions only resets amounts to the bought count), so the two purchases below are
+// this run's, at the base costs of 1 and 5 Eternity Points.
+function buildSixEternities() {
+  const save = buildFirstEternity();
+  const totalTime = 17 * 24 * 60 * 60 * 1000;
+  save.eternities = new Decimal(6);
+  // Eternity Point accounting across the 6 Eternities: 13 EP earned in total (gains of
+  // 1, 1, 2, 2, 2 and 5), of which 3 bought the 2 Eternity-Point Time Theorems (costs 1 and 2)
+  // and 6 bought the two Time Dimensions below (costs 1 and 5), leaving the specified 4.
+  save.eternityPoints = new Decimal(4);
+  save.break = true;
+  save.infinityUpgrades = new Set(SEVENTEEN_INFINITY_UPGRADE_IDS);
+  save.infinityRebuyables = [0, 0, 0];
+  save.dimensionBoosts = 4;
+  save.galaxies = 1;
+  // All Normal Challenges complete again from the keepAutobuyers milestone, with the same
+  // persisted 100 ms best times; Infinity Challenge completions are still cleared (autoIC needs
+  // 7 Eternities), with their persisted 500 ms best times inherited unchanged.
+  completeAllNormalChallenges(save, 100);
+  // The normal autobuyers are kept bought out, exactly as in the Before-Replicanti save: the
+  // Tickspeed and Antimatter Dimension slow versions bought, every upgradeable interval at the
+  // 100 ms minimum, and every Antimatter Dimension bulk at the 512 cap.
+  save.auto.tickspeed.isBought = true;
+  maxUpgradeableAutobuyerInterval(save.auto.tickspeed);
+  for (const autobuyer of save.auto.antimatterDims.all) {
+    autobuyer.isBought = true;
+    maxUpgradeableAutobuyerInterval(autobuyer);
+    maxAntimatterDimensionAutobuyerBulk(autobuyer);
+  }
+  maxUpgradeableAutobuyerInterval(save.auto.dimBoost);
+  maxUpgradeableAutobuyerInterval(save.auto.galaxy);
+  maxUpgradeableAutobuyerInterval(save.auto.bigCrunch);
+  // Time Dimensions 1 and 2 bought once each (base costs 1 and 5 Eternity Points, cost
+  // multipliers x3 and x9, so the next purchases cost 3 and 45). Each purchase gives exactly
+  // 1 Time Dimension, so amount equals bought. The rest are unbought at their base costs.
+  const timeDimensionPurchases = [1, 1];
+  const timeDimensionNextCosts = [new Decimal(3), new Decimal(45)];
+  for (let tier = 0; tier < timeDimensionPurchases.length; tier++) {
+    const dimension = save.dimensions.time[tier];
+    dimension.bought = timeDimensionPurchases[tier];
+    dimension.amount = new Decimal(timeDimensionPurchases[tier]);
+    dimension.cost = timeDimensionNextCosts[tier];
+  }
+  // 12 Time Theorems bought as specified: 5 with antimatter (the 5th cost 1e100000 antimatter),
+  // 5 with Infinity Points (the 5th cost 1e400 IP) and 2 with Eternity Points (3 EP in total).
+  // They are spent on the standard early active path 11, 22, 32, 42 (costs 1, 2, 2 and 6 = 11
+  // theorems); no clean legal path spends the 12th, so 1 theorem is left unspent.
+  save.timestudy.amBought = 5;
+  save.timestudy.ipBought = 5;
+  save.timestudy.epBought = 2;
+  save.timestudy.maxTheorem = new Decimal(12);
+  save.timestudy.theorem = DC.D1;
+  save.timestudy.studies = [11, 22, 32, 42];
+  save.requirementChecks.reality.noPurchasedTT = false;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // The first Eternity took 14 days; Eternities 2-6 fit in the remaining three days, the fastest
+  // taking exactly 1 hour. The 6th Eternity itself took 2 hours and gained the 5 Eternity
+  // Points from the accounting above. (As in the First-Eternity save, bestEternity.realTime is
+  // set even though vanilla leaves it at Number.MAX_VALUE, so the record reads coherently.)
+  save.records.bestEternity.time = 60 * 60 * 1000;
+  save.records.bestEternity.realTime = 60 * 60 * 1000;
+  save.records.recentEternities[0] = [2 * 60 * 60 * 1000, 2 * 60 * 60 * 1000, new Decimal(5), DC.D1, "", DC.D0];
+  // Peak records cover the Time Theorem purchases above: 1e100000 antimatter and 1e400 Infinity
+  // Points (the latter below Achievement 103's 1e1000, which is not in this save's set), with
+  // the best IP-per-minute rate from that 1e400-IP crunch in a 0.1-second run. Peak Eternity
+  // Points held is 10 (the 5 gained on the 6th Eternity plus the 5 left over before it, before
+  // the Time Dimensions were bought), and the best single-Eternity gain is that same 5.
+  save.records.totalAntimatter = Decimal.pow10(100000).times(2);
+  save.records.thisReality.time = totalTime;
+  save.records.thisReality.realTime = totalTime;
+  save.records.thisReality.maxAM = Decimal.pow10(100000);
+  save.records.thisReality.maxIP = Decimal.pow10(400);
+  save.records.thisReality.maxEP = new Decimal(10);
+  save.records.bestReality.bestEP = new Decimal(5);
+  save.records.bestInfinity.bestIPminReality = Decimal.pow10(402);
+  // The achievement set is unchanged from the First-Eternity save, and the starting antimatter
+  // with it: 78's 5e25 reward is still the largest, already applied by the inherited builder.
+  // thisEternity.maxAM likewise stays at the starting value, and maxIP at 0, as the reset
+  // leaves them.
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -623,6 +726,14 @@ export const BuiltinSaves = [
       "the first nine rows of Achievements complete.",
     pageBreakBefore: true,
     build: buildFirstEternity
+  },
+  {
+    id: "six-eternities",
+    name: "Six Eternities",
+    description: "The state right after your 6th Eternity, with the 1st and 2nd Time Dimensions " +
+      "bought once each, 4 Eternity Points and 12 Time Theorems, and the first nine rows of " +
+      "Achievements complete.",
+    build: buildSixEternities
   }
 ];
 

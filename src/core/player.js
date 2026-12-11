@@ -846,8 +846,9 @@ window.player = {
       showGlyphInfoByDefault: false,
     },
     animations: {
-      bigCrunch: true,
-      eternity: true,
+      // "Antimatter Dimensions boosted" mod: Big Crunch and Eternity animations default to off.
+      bigCrunch: false,
+      eternity: false,
       dilation: true,
       tachyonParticles: true,
       reality: true,

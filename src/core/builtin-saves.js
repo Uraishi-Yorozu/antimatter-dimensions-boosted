@@ -21,6 +21,10 @@ function baseBuiltinSave() {
   save.records.gameCreatedTime = BUILTIN_SAVE_CREATED_TIME;
   // The early-game tutorial steps have long been finished by the time either of these states is reached
   save.tutorialState = 5;
+  // Big Crunch and Eternity animations are off in every built-in save, set explicitly here (the
+  // shared base every builder chains from) rather than relying on the player.js defaults.
+  save.options.animations.bigCrunch = false;
+  save.options.animations.eternity = false;
   return save;
 }
 
@@ -851,22 +855,25 @@ function buildPreEC1() {
   // 127 Time Theorems bought: 45 with antimatter (the 45th cost 1e900000 antimatter, the next
   // would cost 1e920000), 38 with Infinity Points (the 38th cost 1e3700 IP, the next 1e3800)
   // and 44 with Eternity Points (the next would cost 2^44, about 1.76e13 EP, just above the
-  // 1e13 on hand). 123 of them are spent on the cheapest legal path to Time Study 171 -
-  // 11, 22, 32, 42, 51, 61, 71, 81, 91, 101, 111, 121, 131, 141, 151, 161, 171 (costs
-  // 1, 2, 2, 6, 3, 3, 4, 4, 4, 4, 12, 9, 5, 4, 8, 7, 15 = 93) - plus the Eternity Challenge 1
-  // unlock study (30), leaving 4 theorems unspent.
+  // 1e13 on hand). 119 of them are spent on the Time Dimension route (73, 83, 93, 103) and the
+  // Idle route (123, 133, 143), continuing through 151, both of 161 and 162, and 171, plus the
+  // remaining early trunk studies 21, 31, 33 and 41: 11, 21, 22, 31, 32, 33, 41, 42, 51, 61,
+  // 73, 83, 93, 103, 111, 123, 133, 143, 151, 161, 162, 171 (costs 1, 3, 2, 3, 2, 2, 4, 6, 3,
+  // 3, 5, 5, 7, 6, 12, 9, 5, 4, 8, 7, 7, 15 = 119), leaving 8 theorems unspent. The Eternity
+  // Challenge 1 unlock study (30) is deliberately not bought yet.
   save.timestudy.amBought = 45;
   save.timestudy.ipBought = 38;
   save.timestudy.epBought = 44;
   save.timestudy.maxTheorem = new Decimal(127);
-  save.timestudy.theorem = new Decimal(4);
-  save.timestudy.studies = [11, 22, 32, 42, 51, 61, 71, 81, 91, 101, 111, 121, 131, 141, 151, 161, 171];
-  // Buying the EC1 unlock study marks it unlocked and records that its secondary requirement
-  // was met (see ECTimeStudyState.purchase); the challenge itself has not been started, so
-  // there are no completions and challenge.eternity.current stays 0.
-  save.challenge.eternity.unlocked = 1;
-  save.challenge.eternity.requirementBits = 1 << 1;
-  save.reality.unlockedEC |= 1 << 1;
+  save.timestudy.theorem = new Decimal(8);
+  save.timestudy.studies = [11, 21, 22, 31, 32, 33, 41, 42, 51, 61, 73, 83, 93, 103, 111, 123,
+    133, 143, 151, 161, 162, 171];
+  // No Eternity Challenge unlock study has been bought, so the EC state stays at its defaults:
+  // nothing unlocked, no secondary requirements recorded, no completions, none running.
+  save.challenge.eternity.current = 0;
+  save.challenge.eternity.unlocked = 0;
+  save.challenge.eternity.requirementBits = 0;
+  save.reality.unlockedEC &= ~(1 << 1);
   // The first three Eternity Upgrades stay bought (the rest cost 1e16 EP and up, above the
   // 1e13 on hand, as in the previous save). The repeatable 5x EP multiplier (base cost 500 EP,
   // x50 per purchase) now has 7 purchases, leaving its next cost at 3.90625e14 EP.
@@ -971,9 +978,9 @@ export const BuiltinSaves = [
   {
     id: "pre-ec1",
     name: "Pre-EC1",
-    description: "The state right after your 100000th Eternity, with the Eternity Challenge 1 " +
-      "unlock study bought but EC1 not yet started, 1e13 Eternity Points, 127 Time Theorems, " +
-      "and 81 Achievements earned.",
+    description: "The state right after your 100000th Eternity, on the Time Dimension and " +
+      "Idle Time Study routes with the Eternity Challenge 1 unlock study not yet bought, " +
+      "1e13 Eternity Points, 127 Time Theorems, and 81 Achievements earned.",
     build: buildPreEC1
   }
 ];

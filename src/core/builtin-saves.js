@@ -11,8 +11,7 @@ import { deepmergeAll } from "@/utility/deepmerge";
 // The selection modal paginates this list by game progression: set `pageBreakBefore: true` on an entry
 // to start a new page at that entry, so page sizes are arbitrary. As a hard cap, no page holds more
 // than BUILTIN_SAVES_MAX_PER_PAGE entries - a longer run between manual breaks is split automatically.
-// The first six saves are all on page 1; the next save added should carry pageBreakBefore to start
-// page 2.
+// The first six saves are all on page 1, and the seventh (First Eternity) starts page 2.
 
 // Both built-in saves were "created" at 2026-12-01 00:00 Asia/Tokyo.
 const BUILTIN_SAVE_CREATED_TIME = 1796050800000;
@@ -486,6 +485,94 @@ function buildBeforeReplicanti() {
   return save;
 }
 
+// Achievements for the First-Eternity save, exactly as specified by the user: rows 1-9 complete
+// (11-18, 21-28, 31-38, 41-48, 51-58, 61-68, 71-78, 81-88, 91-98) - 72 in total. The records
+// in the builder are kept consistent with this set: 81 needs Infinity Challenge 5 beaten in at
+// most 15 seconds and 97 an Infinity Challenge time sum under 6.66 seconds, 84 reaching
+// 1e35000 antimatter, 93 a Big Crunch worth 1e300 Infinity Points, 95 reaching the Replicanti
+// cap, and 98 unlocking the 8th Infinity Dimension (1e60000 antimatter).
+const FIRST_ETERNITY_ACHIEVEMENTS = [
+  11, 12, 13, 14, 15, 16, 17, 18,
+  21, 22, 23, 24, 25, 26, 27, 28,
+  31, 32, 33, 34, 35, 36, 37, 38,
+  41, 42, 43, 44, 45, 46, 47, 48,
+  51, 52, 53, 54, 55, 56, 57, 58,
+  61, 62, 63, 64, 65, 66, 67, 68,
+  71, 72, 73, 74, 75, 76, 77, 78,
+  81, 82, 83, 84, 85, 86, 87, 88,
+  91, 92, 93, 94, 95, 96, 97, 98
+];
+
+// The state immediately after the first Eternity: 1 Eternity Point and 1 Eternity, after exactly
+// 14 days of play. An Eternity reset (see eternity() in eternity.js) wipes almost everything
+// below it, and the milestones which would soften that are not reached yet at 1 Eternity
+// (keepAutobuyers needs 2, keepInfinityUpgrades 4, keepBreakUpgrades 8, unlockReplicanti 10), so
+// this starts from a fresh default save - which already matches the post-reset values - and only
+// applies what survives or is recorded. In particular, compared to the Before-Replicanti save:
+// Infinity is no longer broken, all Infinity and Break Infinity Upgrades are gone
+// (playerInfinityUpgradesOnReset), the repeatable 2x IP upgrade is back to 0 purchases,
+// Infinities and Infinity Points are 0, Dimension Boosts and Galaxies are 0 (skipResetGalaxy is
+// gone with the other upgrades), Normal and Infinity Challenge completions are cleared
+// (initializeChallengeCompletions; only their best times persist), every autobuyer is back to
+// its base interval with the Antimatter Dimension bulks at 1 and the bought slow versions
+// un-bought (Autobuyers.reset on ETERNITY_RESET_AFTER), all Infinity Dimensions are locked and
+// unbought again (InfinityDimensions.fullReset), Replicanti is locked again with its upgrades
+// reset (Replicanti.reset), and the best Infinity and recent Infinities are reset
+// (initializeResourcesAfterEternity and resetInfinityRuns). Time Theorems are 0 with no studies
+// bought, and the 1 Eternity Point is unspent.
+function buildFirstEternity() {
+  const save = baseBuiltinSave();
+  const totalTime = 14 * 24 * 60 * 60 * 1000;
+  save.eternityPoints = DC.D1;
+  save.eternities = DC.D1;
+  // Challenge best times persist through Eternity even though the completions are cleared:
+  // Normal Challenges at 100 ms each (as in the previous saves, satisfying Achievements 65 and
+  // 74) and Infinity Challenges at 500 ms each, summing to 4 seconds (satisfying 81's IC5 in at
+  // most 15 seconds and 97's sum under 6.66 seconds). completedBits stay 0, as the reset leaves
+  // them.
+  save.challenge.normal.bestTimes = save.challenge.normal.bestTimes.map(() => 100);
+  save.challenge.infinity.bestTimes = save.challenge.infinity.bestTimes.map(() => 500);
+  // Replicanti.reset leaves a timer field the fresh-save default does not have.
+  save.replicanti.timer = 0;
+  save.requirementChecks.reality.noEternities = false;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // The first Eternity took the whole 14 days, so it is also the best and most recent Eternity,
+  // gaining the 1 Eternity Point on hand. (Vanilla only records bestEternity.time on Eternity
+  // and leaves realTime at Number.MAX_VALUE; both are set here so the record reads coherently.)
+  save.records.bestEternity.time = totalTime;
+  save.records.bestEternity.realTime = totalTime;
+  save.records.recentEternities[0] = [totalTime, totalTime, DC.D1, DC.D1, "", DC.D0];
+  // The best Infinity is reset by Eternity to 999999999999 (initializeResourcesAfterEternity);
+  // the best IP-per-minute rate for the Reality persists, from the 1e300-IP crunch of
+  // Achievement 93 in a 0.1-second run.
+  save.records.bestInfinity.time = 999999999999;
+  save.records.bestInfinity.realTime = 999999999999;
+  save.records.bestInfinity.bestIPminReality = Decimal.pow10(302);
+  // Peak antimatter of exactly 1e60000 meets the 8th Infinity Dimension's unlock requirement
+  // (Achievement 98) and covers Achievement 84's 1e35000; total antimatter counts a few such
+  // peak runs. Peak Infinity Points of 1e308 is the Eternity goal itself, covering Achievement
+  // 93's 1e300 crunch, and peak Replicanti is the cap, from Achievement 95. Gaining the first
+  // Eternity Point also sets the peak Eternity Points records to 1.
+  save.records.totalAntimatter = Decimal.pow10(60000).times(2);
+  save.records.thisReality.time = totalTime;
+  save.records.thisReality.realTime = totalTime;
+  save.records.thisReality.maxAM = Decimal.pow10(60000);
+  save.records.thisReality.maxIP = Decimal.pow10(308);
+  save.records.thisReality.maxEP = DC.D1;
+  save.records.thisReality.maxReplicanti = Decimal.NUMBER_MAX_VALUE;
+  save.records.bestReality.bestEP = DC.D1;
+  applyAchievements(save, FIRST_ETERNITY_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): no row 8-9 reward raises it, so 78's
+  // 5e25 reward is still the largest. The antimatter setter also raises thisInfinity.maxAM and
+  // thisEternity.maxAM to the starting value, as happens in eternity() when the reset antimatter
+  // is applied after those records are zeroed.
+  save.antimatter = new Decimal(5e25);
+  save.records.thisInfinity.maxAM = new Decimal(5e25);
+  save.records.thisEternity.maxAM = new Decimal(5e25);
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -528,6 +615,14 @@ export const BuiltinSaves = [
     description: "All 8 Infinity Challenges completed and exactly enough Infinity Points to " +
       "unlock Replicanti, with 3000000 Infinities, 1e140 Infinity Points and 58 Achievements earned.",
     build: buildBeforeReplicanti
+  },
+  {
+    id: "first-eternity",
+    name: "First Eternity",
+    description: "The state right after your first Eternity: 1 Eternity Point, 1 Eternity, and " +
+      "the first nine rows of Achievements complete.",
+    pageBreakBefore: true,
+    build: buildFirstEternity
   }
 ];
 

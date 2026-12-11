@@ -801,6 +801,106 @@ function buildMilestoneCompletion() {
   return save;
 }
 
+// Achievements for the Pre-EC1 save: the Milestone-Completion set (rows 1-10 complete except
+// 107), plus 112 and 113 - 81 in total. 112 needs an Infinity Challenge time sum below 750 ms
+// and 113 an Eternity in at most 250 ms; both are matched by the records below. 111, 114-118
+// and every row-12 achievement stay unearned: 114 and 115 need Eternity Challenge attempts,
+// which have not happened yet, and the records below stay below the rest.
+const PRE_EC1_ACHIEVEMENTS = [
+  ...MILESTONE_COMPLETION_ACHIEVEMENTS,
+  112, 113
+];
+
+// The state immediately after the 100000th Eternity, with the Eternity Challenge 1 unlock study
+// bought and its secondary requirement (20000 Eternities) long met, but EC1 itself not yet
+// started: 100000 Eternities, 1e13 Eternity Points on hand, and 127 Time Theorems bought.
+// Total play time is exactly 25 days, four days after the Milestone-Completion save's 21.
+//
+// The milestone-complete reset state is inherited from the Milestone-Completion save (kept
+// autobuyers, Normal Challenge completions, Break Infinity with all 26 upgrades, Replicanti
+// unlocked with reset upgrades, cleared Infinity Challenge completions, re-locked Infinity
+// Dimensions), with the stage-appropriate differences below. No Eternity Challenge has been
+// completed or even attempted, and Time Dilation is still locked (its unlock study alone
+// costs 5000 theorems).
+function buildPreEC1() {
+  const save = buildMilestoneCompletion();
+  const totalTime = 25 * 24 * 60 * 60 * 1000;
+  save.eternities = new Decimal(100000);
+  // The 100000th Eternity gained 1e12 Eternity Points on top of the 9e12 already held, for the
+  // specified 1e13 on hand.
+  save.eternityPoints = Decimal.pow10(13);
+  // Infinity Challenge best times of 50 ms each sum to 400 ms, satisfying Achievement 112
+  // (below 750 ms); the completions themselves are cleared by the Eternity reset, as in the
+  // previous save. Normal Challenge best times stay at the inherited 100 ms.
+  save.challenge.infinity.bestTimes = save.challenge.infinity.bestTimes.map(() => 50);
+  // Time Dimensions 1-4 bought as far as 1e13 Eternity Points reasonably reaches (base costs
+  // 1 / 5 / 100 / 1000 EP, cost multipliers x3 / x9 / x27 / x81 per purchase): 28, 13, 8 and 6
+  // purchases, leaving next costs above the 1e13 on hand. Purchases persist through Eternity
+  // and each gives exactly 1 Time Dimension, so amount equals bought after the reset. The
+  // 5th-8th Time Dimensions need Time Dilation studies and stay unbought at their base costs.
+  const timeDimensionPurchases = [28, 13, 8, 6];
+  const timeDimensionNextCosts = [new Decimal(22876792454961), new Decimal(12709329141645),
+    new Decimal(28242953648100), new Decimal(282429536481000)];
+  for (let tier = 0; tier < timeDimensionPurchases.length; tier++) {
+    const dimension = save.dimensions.time[tier];
+    const bought = timeDimensionPurchases[tier];
+    dimension.bought = bought;
+    dimension.amount = new Decimal(bought);
+    dimension.cost = timeDimensionNextCosts[tier];
+  }
+  // 127 Time Theorems bought: 45 with antimatter (the 45th cost 1e900000 antimatter, the next
+  // would cost 1e920000), 38 with Infinity Points (the 38th cost 1e3700 IP, the next 1e3800)
+  // and 44 with Eternity Points (the next would cost 2^44, about 1.76e13 EP, just above the
+  // 1e13 on hand). 123 of them are spent on the cheapest legal path to Time Study 171 -
+  // 11, 22, 32, 42, 51, 61, 71, 81, 91, 101, 111, 121, 131, 141, 151, 161, 171 (costs
+  // 1, 2, 2, 6, 3, 3, 4, 4, 4, 4, 12, 9, 5, 4, 8, 7, 15 = 93) - plus the Eternity Challenge 1
+  // unlock study (30), leaving 4 theorems unspent.
+  save.timestudy.amBought = 45;
+  save.timestudy.ipBought = 38;
+  save.timestudy.epBought = 44;
+  save.timestudy.maxTheorem = new Decimal(127);
+  save.timestudy.theorem = new Decimal(4);
+  save.timestudy.studies = [11, 22, 32, 42, 51, 61, 71, 81, 91, 101, 111, 121, 131, 141, 151, 161, 171];
+  // Buying the EC1 unlock study marks it unlocked and records that its secondary requirement
+  // was met (see ECTimeStudyState.purchase); the challenge itself has not been started, so
+  // there are no completions and challenge.eternity.current stays 0.
+  save.challenge.eternity.unlocked = 1;
+  save.challenge.eternity.requirementBits = 1 << 1;
+  save.reality.unlockedEC |= 1 << 1;
+  // The first three Eternity Upgrades stay bought (the rest cost 1e16 EP and up, above the
+  // 1e13 on hand, as in the previous save). The repeatable 5x EP multiplier (base cost 500 EP,
+  // x50 per purchase) now has 7 purchases, leaving its next cost at 3.90625e14 EP.
+  save.epmultUpgrades = 7;
+  save.records.totalTimePlayed = totalTime;
+  save.records.realTimePlayed = totalTime;
+  // The fastest Eternity took exactly 250 ms, satisfying Achievement 113 (at most 250 ms).
+  // The 100000th Eternity itself took 1 second and gained the 1e12 Eternity Points from the
+  // accounting above. (As in the earlier Eternity saves, bestEternity.realTime is set even
+  // though vanilla leaves it at Number.MAX_VALUE, so the record reads coherently.)
+  save.records.bestEternity.time = 250;
+  save.records.bestEternity.realTime = 250;
+  save.records.recentEternities[0] = [1000, 1000, Decimal.pow10(12), DC.D1, "", DC.D0];
+  // Peak records cover the Time Theorem purchases: 1e900000 antimatter and 1e3700 Infinity
+  // Points, with the best IP-per-minute rate from that 1e3700-IP crunch in a 0.1-second run.
+  // Peak Eternity Points held is the 1e13 on hand, and the best single-Eternity gain is the
+  // 100000th Eternity's 1e12. Total antimatter counts a few peak runs. thisEternity.maxAM
+  // stays at the starting value and maxIP at 0, as the reset leaves them.
+  save.records.totalAntimatter = Decimal.pow10(900000).times(2);
+  save.records.thisReality.time = totalTime;
+  save.records.thisReality.realTime = totalTime;
+  save.records.thisReality.maxAM = Decimal.pow10(900000);
+  save.records.thisReality.maxIP = Decimal.pow10(3700);
+  save.records.thisReality.maxEP = Decimal.pow10(13);
+  save.records.bestReality.bestEP = Decimal.pow10(12);
+  save.records.bestInfinity.bestIPminReality = Decimal.pow10(3702);
+  // Standalone achievement set (see PRE_EC1_ACHIEVEMENTS), so clear the inherited bits first.
+  save.achievementBits = save.achievementBits.map(() => 0);
+  applyAchievements(save, PRE_EC1_ACHIEVEMENTS);
+  // Starting-antimatter rule (see buildFirstInfinity): neither 112 nor 113 raises it, so 78's
+  // 5e25 reward is still the largest, already applied by the inherited builder.
+  return save;
+}
+
 export const BuiltinSaves = [
   {
     id: "first-infinity",
@@ -867,6 +967,14 @@ export const BuiltinSaves = [
       "reached, 1e7 Eternity Points, 43 Time Theorems, and the first ten rows of Achievements " +
       "complete except 107.",
     build: buildMilestoneCompletion
+  },
+  {
+    id: "pre-ec1",
+    name: "Pre-EC1",
+    description: "The state right after your 100000th Eternity, with the Eternity Challenge 1 " +
+      "unlock study bought but EC1 not yet started, 1e13 Eternity Points, 127 Time Theorems, " +
+      "and 81 Achievements earned.",
+    build: buildPreEC1
   }
 ];
 

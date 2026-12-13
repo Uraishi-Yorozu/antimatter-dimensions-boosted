@@ -1417,7 +1417,7 @@ export const normalAchievements = [
     id: 193,
     name: "Clustered",
     description: "Form 10 Galaxy Clusters in a Metaverse run.",
-    checkRequirement: () => Metaverse.count >= 1 && Metaverse.galaxyClusters >= 10,
+    checkRequirement: () => Metaverse.count >= 1 && Metaverse.galaxyClustersThisRun >= 10,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER
   },
   {

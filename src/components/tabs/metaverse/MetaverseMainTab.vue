@@ -1,0 +1,120 @@
+<script>
+export default {
+  name: "MetaverseMainTab",
+  data() {
+    return {
+      count: 0,
+      grid: 0,
+      totalGrid: 0,
+      pendingGridGain: 0,
+      maxPrePelleAntimatter: new Decimal(0),
+      galaxies: 0,
+      galaxyGroups: 0,
+      distantGalaxyGroups: 0,
+      galaxyClusters: 0,
+      nextGalaxyGroupAt: 0,
+      nextGalaxyGroupIsDistant: false,
+      canClaimGalaxyGroup: false,
+      groupsPerCluster: 0,
+    };
+  },
+  methods: {
+    update() {
+      this.count = Metaverse.count;
+      this.grid = Metaverse.grid;
+      this.totalGrid = Metaverse.totalGrid;
+      this.pendingGridGain = Metaverse.pendingGridGain;
+      this.maxPrePelleAntimatter.copyFrom(Metaverse.maxPrePelleAntimatter);
+      this.galaxies = Metaverse.galaxies;
+      this.galaxyGroups = Metaverse.galaxyGroups;
+      this.distantGalaxyGroups = Metaverse.distantGalaxyGroups;
+      this.galaxyClusters = Metaverse.galaxyClusters;
+      this.nextGalaxyGroupAt = Metaverse.nextGalaxyGroupAt;
+      this.nextGalaxyGroupIsDistant = Metaverse.nextGalaxyGroupIsDistant;
+      this.canClaimGalaxyGroup = Metaverse.canClaimGalaxyGroup;
+      this.groupsPerCluster = Metaverse.groupsPerCluster;
+    },
+    claimGalaxyGroup() {
+      Metaverse.claimGalaxyGroup();
+      this.update();
+    },
+  },
+};
+</script>
+
+<template>
+  <div class="l-metaverse-tab">
+    <h2>Metaverse</h2>
+    <div>
+      You have entered the Metaverse {{ quantifyInt("time", count) }}.
+    </div>
+    <div>
+      You have {{ formatInt(grid) }} Grid ({{ formatInt(totalGrid) }} total earned).
+    </div>
+    <br>
+    <div>
+      Defeating Pelle and entering the Metaverse again would currently grant
+      {{ formatInt(pendingGridGain) }} Grid, based only on the
+      maximum of {{ format(maxPrePelleAntimatter) }} Antimatter reached before Pelle.
+      (The first entry grants a fixed 10 Grid; later entries scale with the
+      maximum pre-Pelle Antimatter exponent, softcapped above e1e14.)
+    </div>
+    <br>
+    <h3>Galaxy structure</h3>
+    <div>
+      You have {{ formatInt(galaxies) }} Antimatter Galaxies,
+      {{ quantifyInt("Galaxy Group", galaxyGroups) }}
+      <span v-if="distantGalaxyGroups">
+        (including {{ quantifyInt("Distant Galaxy Group", distantGalaxyGroups) }})
+      </span>
+      and {{ quantifyInt("Galaxy Cluster", galaxyClusters) }}.
+    </div>
+    <br>
+    <button
+      class="c-metaverse-claim-button"
+      :disabled="!canClaimGalaxyGroup"
+      @click="claimGalaxyGroup"
+    >
+      Claim {{ nextGalaxyGroupIsDistant ? "Distant Galaxy Group" : "Galaxy Group" }}
+      (requires {{ formatInt(nextGalaxyGroupAt) }} Galaxies, resets Eternity)
+    </button>
+    <div>
+      (Galaxy Groups reset on a Metaverse reset; Galaxy Clusters persist.
+      Cluster thresholds are undecided; currently a placeholder of
+      {{ formatInt(groupsPerCluster) }} Groups per Cluster. Effects are not implemented yet.)
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.l-metaverse-tab {
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 1rem;
+  text-align: center;
+  background: var(--color-metaverse--dark);
+  color: var(--color-metaverse--light);
+  border: 0.2rem solid var(--color-metaverse--base);
+  border-radius: var(--var-border-radius, 0.5rem);
+}
+
+.l-metaverse-tab h2,
+.l-metaverse-tab h3 {
+  color: var(--color-metaverse--accent);
+}
+
+.c-metaverse-claim-button {
+  font-family: Typewriter;
+  padding: 1rem;
+  background: var(--color-metaverse--base);
+  color: var(--color-metaverse--light);
+  border: 0.2rem solid var(--color-metaverse--accent);
+  border-radius: var(--var-border-radius, 0.5rem);
+  cursor: pointer;
+}
+
+.c-metaverse-claim-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+</style>

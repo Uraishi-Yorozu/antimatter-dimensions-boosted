@@ -32,7 +32,16 @@ class AchievementState extends GameMechanicState {
     return this.row < 18;
   }
 
+  // Boosted mod: row 19 and beyond are permanent post-Metaverse
+  // Achievements, stored in the Metaverse state so they survive resets
+  get isPermanent() {
+    return this.row >= 19;
+  }
+
   get isUnlocked() {
+    if (this.isPermanent) {
+      return player.metaverse?.permanentAchievements.includes(this.id) ?? false;
+    }
     return (player.achievementBits[this.row - 1] & this._bitmask) !== 0;
   }
 
@@ -51,12 +60,23 @@ class AchievementState extends GameMechanicState {
   }
 
   lock() {
+    if (this.isPermanent) {
+      const permanent = player.metaverse.permanentAchievements;
+      const index = permanent.indexOf(this.id);
+      if (index !== -1) permanent.splice(index, 1);
+      Achievements._power.invalidate();
+      return;
+    }
     player.achievementBits[this.row - 1] &= this._inverseBitmask;
   }
 
   unlock(auto) {
     if (this.isUnlocked) return;
-    player.achievementBits[this.row - 1] |= this._bitmask;
+    if (this.isPermanent) {
+      player.metaverse.permanentAchievements.push(this.id);
+    } else {
+      player.achievementBits[this.row - 1] |= this._bitmask;
+    }
     if (this.id === 85 || this.id === 93) {
       Autobuyer.bigCrunch.bumpAmount(4);
     }
@@ -72,7 +92,7 @@ class AchievementState extends GameMechanicState {
       GameUI.notify.reality(`Automatically unlocked: ${this.name}`);
     } else {
       GameUI.notify.success(`Achievement: ${this.name}`);
-      SteamRuntime.activateAchievement(this.id);
+      if (!this.isPermanent) SteamRuntime.activateAchievement(this.id);
     }
     if (player.speedrun.isActive && !player.speedrun.achievementTimes[this.id]) {
       // This stores a lot of data in the savefile and seems particularly suceptible to floating-point rounding issues
@@ -130,8 +150,10 @@ export const Achievements = {
   row: row => Array.range(row * 10 + 1, 8).map(Achievement),
 
   get effectiveCount() {
-    const unlockedAchievements = Achievements.all.countWhere(a => a.isUnlocked);
-    return unlockedAchievements;
+    // Boosted mod: the permanent post-Metaverse row (19) is part of
+    // Achievements.all, so it merges into the main Achievement multiplier
+    // through this count and the completed-row count below
+    return Achievements.all.countWhere(a => a.isUnlocked);
   },
 
   get period() {

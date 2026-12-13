@@ -120,6 +120,9 @@ export default {
       return this.renderedRowIndices.includes(row);
     },
     isObscured(row) {
+      // Row 19 (index 18) is the permanent post-Metaverse row; keep it
+      // obscured until Pelle has been defeated for the first time
+      if (row === 18) return !(player.isGameEnd || Metaverse.count >= 1);
       return this.isDoomed ? false : row === 17;
     },
     timeDisplay,

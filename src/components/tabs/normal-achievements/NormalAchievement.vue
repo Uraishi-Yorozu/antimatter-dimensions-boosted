@@ -44,6 +44,15 @@ export default {
       return this.achievement.config;
     },
     styleObject() {
+      // Boosted mod: row 19+ has no sprite-sheet icons yet, so it uses the
+      // placeholder image prepared earlier until real icons are decided.
+      if (this.achievement.row >= 19) {
+        return {
+          "background-image": "url('images/achievement placeholder.png')",
+          "background-position": "0 0",
+          "background-size": "104px 104px"
+        };
+      }
       return {
         "background-position": `-${(this.achievement.column - 1) * 104}px -${(this.achievement.row - 1) * 104}px`
       };

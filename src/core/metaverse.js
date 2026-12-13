@@ -1,10 +1,8 @@
 // "Antimatter Dimensions boosted" mod: the Metaverse layer.
 //
-// Foundation only for now: persistent state, the reset itself, Grid gain, and
-// display helpers for the Metaverse tab. Tree nodes, the Metaverse Time
-// Study variant, Galaxy Group/Cluster thresholds and effects, and the new
-// permanent Achievements are all still undecided; the placeholder values
-// below are isolated here so they can be replaced in one place.
+// Persistent state, the reset itself, Grid gain, Galaxy Group/Cluster
+// effects, and display helpers for the Metaverse tab. Tree nodes and the
+// Metaverse Time Study variant are still undecided.
 export const Metaverse = {
   // The 4 permanent-tree branches, divided by progression stage (reduced
   // from the earlier 8-branch split on 2026-12-13).
@@ -15,9 +13,18 @@ export const Metaverse = {
     { key: "celestialsPelle", name: "Celestials & Pelle" },
   ],
 
-  // Galaxy Cluster thresholds are still undecided (placeholder below);
-  // Galaxy Group thresholds are decided, see galaxyGroups.
-  groupsPerCluster: 10,
+  // Galaxy Group/Cluster effects (decided 2026-12-14): Groups and Clusters
+  // count as effective Galaxies for tickspeed, and each Group also makes
+  // Antimatter Galaxies 1% stronger (Replicanti Galaxies are unaffected).
+  // A Cluster forms every 2 claimed Groups, so claiming the 20th Group
+  // (760 Galaxies) forms the 10th Cluster of the run. The Cluster effect
+  // is capped so the permanent bonus stays finite.
+  groupsPerCluster: 2,
+  groupEffectiveGalaxies: 1,
+  distantGroupBonusEffectiveGalaxies: 4,
+  clusterEffectiveGalaxies: 2,
+  clusterEffectCap: 20,
+  antimatterGalaxyStrengthPerGroup: 0.01,
 
   get state() {
     return player.metaverse;
@@ -123,16 +130,21 @@ export const Metaverse = {
   claimGalaxyGroup() {
     if (!this.canClaimGalaxyGroup) return false;
     this.state.galaxyGroups = this.galaxyGroups + 1;
-    // Placeholder Cluster rule until thresholds are decided: every
-    // groupsPerCluster-th claimed Group forms a permanent Cluster.
+    // Every groupsPerCluster-th claimed Group forms a permanent Cluster.
     const formedCluster = this.state.galaxyGroups % this.groupsPerCluster === 0;
-    if (formedCluster) this.state.galaxyClusters = this.galaxyClusters + 1;
+    if (formedCluster) {
+      this.state.galaxyClusters = this.galaxyClusters + 1;
+      this.state.galaxyClustersThisRun = this.galaxyClustersThisRun + 1;
+    }
     // Claiming performs an Eternity reset: a normal Eternity (with rewards)
     // when eligible, otherwise a forced reset without rewards
     const resetDone = Player.canEternity ? eternity() : eternity(true);
     if (!resetDone) {
       this.state.galaxyGroups--;
-      if (formedCluster) this.state.galaxyClusters--;
+      if (formedCluster) {
+        this.state.galaxyClusters--;
+        this.state.galaxyClustersThisRun--;
+      }
       return false;
     }
     return true;
@@ -142,6 +154,53 @@ export const Metaverse = {
     // Clusters persist across Metaverse resets. The fallback covers saves
     // from before Clusters were stored separately.
     return this.state.galaxyClusters ?? Math.floor(this.galaxyGroups / this.groupsPerCluster);
+  },
+
+  get galaxyClustersThisRun() {
+    return this.state.galaxyClustersThisRun ?? 0;
+  },
+
+  // Effective Galaxies granted for tickspeed by Groups claimed in the
+  // current Metaverse run. Distant Groups grant an additional bonus on
+  // top of the normal per-Group value. The per-Group Antimatter Galaxy
+  // strength multiplier also applies to this bonus.
+  get groupEffectiveGalaxyBonus() {
+    return (this.galaxyGroups * this.groupEffectiveGalaxies +
+      this.distantGalaxyGroups * this.distantGroupBonusEffectiveGalaxies) *
+      this.antimatterGalaxyStrengthMultiplier;
+  },
+
+  // Effective Galaxies granted for tickspeed by permanent Clusters,
+  // capped at clusterEffectCap Clusters. The per-Group Antimatter Galaxy
+  // strength multiplier also applies to this bonus.
+  get clusterEffectiveGalaxyBonus() {
+    return Math.min(this.galaxyClusters, this.clusterEffectCap) * this.clusterEffectiveGalaxies *
+      this.antimatterGalaxyStrengthMultiplier;
+  },
+
+  get effectiveGalaxyBonus() {
+    return this.groupEffectiveGalaxyBonus + this.clusterEffectiveGalaxyBonus;
+  },
+
+  // Multiplier applied to Antimatter Galaxies (including Galaxy Generator
+  // Galaxies, which the game counts as Antimatter Galaxies) and to the
+  // Group/Cluster effective-Galaxy bonus in the tickspeed calculation.
+  // Replicanti and Tachyon Galaxies are not strengthened.
+  get antimatterGalaxyStrengthMultiplier() {
+    return 1 + this.galaxyGroups * this.antimatterGalaxyStrengthPerGroup;
+  },
+
+  // Antimatter Galaxies as counted by the game, including Galaxy Generator
+  // Galaxies. This differs from the claim-threshold count above, which
+  // uses only player.galaxies.
+  get antimatterGalaxies() {
+    return player.galaxies + GalaxyGenerator.galaxies;
+  },
+
+  // Antimatter Galaxies after the per-Group strength multiplier, expressed
+  // in the same effective-Galaxy notation as the Group/Cluster bonus.
+  get effectiveAntimatterGalaxies() {
+    return this.antimatterGalaxies * this.antimatterGalaxyStrengthMultiplier;
   },
 
   // Permanent (post-Metaverse) Achievements persist across Metaverse resets
@@ -165,6 +224,7 @@ export const Metaverse = {
     this.state.maxPrePelleAntimatter = DC.D0;
     // Galaxy Groups reset each Metaverse run; Galaxy Clusters persist.
     this.state.galaxyGroups = 0;
+    this.state.galaxyClustersThisRun = 0;
     // The Metaverse Time Study variant can be reallocated only on a
     // Metaverse reset, not on Reality.
     this.state.timeStudies.canRespec = true;

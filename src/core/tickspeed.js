@@ -16,7 +16,11 @@ export function effectiveBaseGalaxies() {
   replicantiGalaxies += nonActivePathReplicantiGalaxies * Effects.sum(EternityChallenge(8).reward);
   let freeGalaxies = player.dilation.totalTachyonGalaxies;
   freeGalaxies *= 1 + Math.max(0, Replicanti.amount.log10() / 1e6) * AlchemyResource.alternation.effectValue;
-  return Math.max(player.galaxies + GalaxyGenerator.galaxies + replicantiGalaxies + freeGalaxies, 0);
+  // Boosted mod: each Galaxy Group makes Antimatter Galaxies and the
+  // Group/Cluster effective-Galaxy bonus 1% stronger (Replicanti Galaxies
+  // are unaffected).
+  return Math.max(Metaverse.effectiveAntimatterGalaxies + replicantiGalaxies + freeGalaxies +
+    Metaverse.effectiveGalaxyBonus, 0);
 }
 
 export function getTickSpeedMultiplier() {

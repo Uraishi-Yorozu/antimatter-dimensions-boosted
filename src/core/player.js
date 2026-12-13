@@ -240,6 +240,7 @@ window.player = {
     permanentAchievementRows: 0,
     galaxyGroups: 0,
     galaxyClusters: 0,
+    galaxyClustersThisRun: 0,
     treePurchases: {},
     timeStudies: {
       allocation: [],

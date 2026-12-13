@@ -73,6 +73,9 @@ export default {
     fullGameCompletions() {
       return player.records.fullGameCompletions;
     },
+    metaverseCount() {
+      return player.metaverse?.count ?? 0;
+    },
     startDate() {
       return Time.toDateTimeString(player.records.gameCreatedTime);
     },
@@ -204,6 +207,10 @@ export default {
           <b>
             You have completed the entire game {{ quantifyInt("time", fullGameCompletions) }}.
             <br>
+            <span v-if="metaverseCount">
+              You have entered the Metaverse {{ quantifyInt("time", metaverseCount) }}.
+              <br>
+            </span>
             You have played for {{ fullTimePlayed }} across all playthroughs.
           </b>
         </div>

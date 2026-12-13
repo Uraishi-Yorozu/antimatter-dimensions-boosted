@@ -479,6 +479,40 @@ export const tabs = [
     ]
   },
   {
+    key: "metaverse",
+    name: "Metaverse",
+    hideAt: 2.9,
+    condition: () => Metaverse.isUnlocked,
+    id: 11,
+    hidable: true,
+    subtabs: [
+      {
+        key: "main",
+        name: "Metaverse",
+        symbol: "\u25A6",
+        component: "MetaverseMainTab",
+        id: 0,
+        hidable: true,
+      },
+      {
+        key: "grid",
+        name: "Grid",
+        symbol: "\u25A6",
+        component: "MetaverseGridTab",
+        id: 1,
+        hidable: true,
+      },
+      {
+        key: "time-studies",
+        name: "Metaverse Time Studies",
+        symbol: "\u25A6",
+        component: "MetaverseTimeStudiesTab",
+        id: 2,
+        hidable: true,
+      }
+    ]
+  },
+  {
     key: "shop",
     name: "Shop",
     newUIClass: "shop",

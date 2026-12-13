@@ -19,6 +19,9 @@ import InfinityChallengesTab from "./infinity-challenges/InfinityChallengesTab";
 import InfinityDimensionsTab from "./infinity-dimensions/InfinityDimensionsTab";
 import InfinityUpgradesTab from "./infinity-upgrades/InfinityUpgradesTab";
 import LaitelaTab from "./celestial-laitela/LaitelaTab";
+import MetaverseGridTab from "./metaverse/MetaverseGridTab";
+import MetaverseMainTab from "./metaverse/MetaverseMainTab";
+import MetaverseTimeStudiesTab from "./metaverse/MetaverseTimeStudiesTab";
 import MultiplierBreakdownTab from "./statistics/MultiplierBreakdownTab";
 import NormalAchievementsTab from "./normal-achievements/NormalAchievementsTab";
 import NormalChallengesTab from "./normal-challenges/NormalChallengesTab";
@@ -84,7 +87,10 @@ const TabComponents = {
   AlchemyTab,
   CelestialNavigationTab,
   ShopTab,
-  MultiplierBreakdownTab
+  MultiplierBreakdownTab,
+  MetaverseMainTab,
+  MetaverseGridTab,
+  MetaverseTimeStudiesTab
 };
 
 export default TabComponents;

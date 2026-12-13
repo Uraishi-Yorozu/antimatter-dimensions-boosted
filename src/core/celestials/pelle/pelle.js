@@ -85,6 +85,8 @@ export const Pelle = {
     player.reality.automator.state.repeat = false;
     player.reality.automator.state.forceRestart = false;
     if (BlackHoles.arePaused) BlackHoles.togglePause();
+    // Boosted mod: final update of the max pre-Pelle Antimatter record
+    Metaverse.updateMaxPrePelleAntimatter();
     player.celestials.pelle.doomed = true;
     Pelle.armageddon(false);
     respecTimeStudies(true);

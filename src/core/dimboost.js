@@ -40,7 +40,14 @@ export class DimBoost {
   }
 
   static multiplierToNDTier(tier) {
-    const normalBoostMult = DimBoost.power.pow(this.purchasedBoosts + 1 - tier).clampMin(1);
+    // Boosted mod: Achievement 191 makes every Dimension Boost apply to all
+    // Antimatter Dimensions, including the first boost. Vanilla applies the
+    // n-th boost only to Dimensions 1-n (exponent boosts + 1 - tier); with
+    // 191 every tier gets the full exponent (one per purchased boost).
+    const exponent = Achievement(191).canBeApplied
+      ? this.purchasedBoosts
+      : this.purchasedBoosts + 1 - tier;
+    const normalBoostMult = DimBoost.power.pow(exponent).clampMin(1);
     const imaginaryBoostMult = DimBoost.power.times(ImaginaryUpgrade(24).effectOrDefault(1))
       .pow(this.imaginaryBoosts).clampMin(1);
     return normalBoostMult.times(imaginaryBoostMult);
@@ -139,7 +146,9 @@ export class DimBoost {
     const formattedMultText = `give a ${formatX(DimBoost.power, 2, 1)} multiplier `;
     let dimensionRange = `to the 1st Dimension`;
     if (boosts > 0) dimensionRange = `to Dimensions 1-${Math.min(boosts + 1, 8)}`;
-    if (boosts >= DimBoost.maxDimensionsUnlockable - 1) dimensionRange = `to all Dimensions`;
+    if (boosts >= DimBoost.maxDimensionsUnlockable - 1 || Achievement(191).canBeApplied) {
+      dimensionRange = `to all Dimensions`;
+    }
 
     let boostEffects;
     if (NormalChallenge(8).isRunning) boostEffects = newUnlock;

@@ -24,6 +24,7 @@ export default {
       infinityUnlocked: false,
       automatorUnlocked: false,
       automatorLogSize: 0,
+      perkPoints: 0,
     };
   },
   computed: {
@@ -95,6 +96,7 @@ export default {
       this.infinityUnlocked = PlayerProgress.current.isInfinityUnlocked;
       this.automatorUnlocked = Player.automatorUnlocked;
       this.automatorLogSize = options.automatorEvents.maxEntries;
+      this.perkPoints = Currency.perkPoints.value;
     },
     // Given the endpoints of 22-54, this produces 500, 600, ... , 900, 1000, 2000, ... , 1e6 ticks
     // It's essentially 10^(x/10) but with the mantissa spaced linearly instead of logarithmically
@@ -105,6 +107,10 @@ export default {
     adjustSliderValueOfflineTicks(value) {
       this.offlineSlider = value;
       player.options.offlineTicks = this.parseOfflineSlider(value);
+    },
+    gainPerkPoint() {
+      Currency.perkPoints.add(1);
+      this.perkPoints = Currency.perkPoints.value;
     },
     adjustSliderValueAutomatorLogSize(value) {
       this.automatorLogSize = value;
@@ -164,6 +170,12 @@ export default {
           class="o-primary-btn--option l-options-grid__button"
           label="Max All buttons act as toggles:"
         />
+        <OptionsButton
+          class="o-primary-btn--option"
+          @click="gainPerkPoint"
+        >
+          Gain 1 Perk Point (You have {{ formatInt(perkPoints) }})
+        </OptionsButton>
         <div
           v-if="automatorUnlocked"
           class="o-primary-btn o-primary-btn--option o-primary-btn--slider l-options-grid__button"

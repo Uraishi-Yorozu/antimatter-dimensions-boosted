@@ -25,6 +25,8 @@ export default {
       automatorUnlocked: false,
       automatorLogSize: 0,
       perkPoints: 0,
+      metaverseCount: 0,
+      metaverseTestArmed: false,
     };
   },
   computed: {
@@ -97,6 +99,7 @@ export default {
       this.automatorUnlocked = Player.automatorUnlocked;
       this.automatorLogSize = options.automatorEvents.maxEntries;
       this.perkPoints = Currency.perkPoints.value;
+      this.metaverseCount = Metaverse.count;
     },
     // Given the endpoints of 22-54, this produces 500, 600, ... , 900, 1000, 2000, ... , 1e6 ticks
     // It's essentially 10^(x/10) but with the mantissa spaced linearly instead of logarithmically
@@ -111,6 +114,18 @@ export default {
     gainPerkPoint() {
       Currency.perkPoints.add(1);
       this.perkPoints = Currency.perkPoints.value;
+    },
+    // Test shortcut for the Metaverse foundation: performs a real Metaverse
+    // reset (whole game resets, Grid is granted) without defeating Pelle.
+    // Two-step so it cannot be triggered by a single accidental press.
+    testEnterMetaverse() {
+      if (!this.metaverseTestArmed) {
+        this.metaverseTestArmed = true;
+        setTimeout(() => this.metaverseTestArmed = false, 5000);
+        return;
+      }
+      this.metaverseTestArmed = false;
+      Metaverse.enter();
     },
     adjustSliderValueAutomatorLogSize(value) {
       this.automatorLogSize = value;
@@ -188,6 +203,15 @@ export default {
             @input="adjustSliderValueAutomatorLogSize($event)"
           />
         </div>
+      </div>
+      <div class="l-options-grid__row">
+        <OptionsButton
+          class="o-primary-btn--option"
+          @click="testEnterMetaverse"
+        >
+          <span v-if="metaverseTestArmed">Click again to confirm: reset the game and enter the Metaverse</span>
+          <span v-else>Test: Enter Metaverse (entered {{ formatInt(metaverseCount) }} times)</span>
+        </OptionsButton>
       </div>
       <OpenModalHotkeysButton />
     </div>

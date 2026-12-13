@@ -214,6 +214,10 @@ Currency.antimatter = new class extends DecimalCurrency {
 
     if (Pelle.isDoomed) {
       player.celestials.pelle.records.totalAntimatter = player.celestials.pelle.records.totalAntimatter.max(value);
+    } else if (player.metaverse && value.gt(player.metaverse.maxPrePelleAntimatter ?? 0)) {
+      // Boosted mod: record the maximum Antimatter reached before Pelle,
+      // which is what the Metaverse Grid gain depends on
+      player.metaverse.maxPrePelleAntimatter = new Decimal(value);
     }
   }
 

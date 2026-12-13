@@ -64,6 +64,10 @@ export const NG = {
     const speedrunRecords = JSON.stringify(player.speedrun.previousRuns);
     const hasSpeedrun = player.speedrun.isUnlocked;
     const presets = JSON.stringify(player.timestudy.presets);
+    // Boosted mod: the Metaverse state (count, Grid, permanent Achievements,
+    // tree purchases, Time Study allocation) survives the reset. Kept by
+    // reference like secretUnlocks so its Decimal snapshot stays a Decimal.
+    const metaverse = player.metaverse;
     const companions = JSON.stringify(Glyphs.allGlyphs.filter(g => g.type === "companion"));
     Modal.hideAll();
     Quote.clearAll();
@@ -85,6 +89,7 @@ export const NG = {
     player.speedrun.previousRuns = JSON.parse(speedrunRecords);
     player.speedrun.isUnlocked = hasSpeedrun;
     player.timestudy.presets = JSON.parse(presets);
+    player.metaverse = metaverse;
     JSON.parse(companions).forEach(g => {
       Glyphs.addToInventory(g);
     });

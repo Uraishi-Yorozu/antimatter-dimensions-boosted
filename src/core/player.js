@@ -31,7 +31,7 @@ window.player = {
   },
   buyUntil10: true,
   sacrificed: DC.D0,
-  achievementBits: Array.repeat(0, 17),
+  achievementBits: Array.repeat(0, 18),
   secretAchievementBits: Array.repeat(0, 4),
   infinityUpgrades: new Set(),
   infinityRebuyables: [0, 0, 0],
@@ -226,6 +226,25 @@ window.player = {
     antimatter: false,
     infinity: false,
     time: false,
+  },
+  // "Antimatter Dimensions boosted" mod: Metaverse layer state. Everything in
+  // here persists across Metaverse resets (see Metaverse in metaverse.js),
+  // except maxPrePelleAntimatter, which is a per-run record of the maximum
+  // Antimatter reached before Pelle, cleared on each Metaverse reset.
+  metaverse: {
+    count: 0,
+    grid: 0,
+    totalGrid: 0,
+    maxPrePelleAntimatter: DC.D0,
+    permanentAchievements: [],
+    permanentAchievementRows: 0,
+    galaxyGroups: 0,
+    galaxyClusters: 0,
+    treePurchases: {},
+    timeStudies: {
+      allocation: [],
+      canRespec: false,
+    },
   },
   chall2Pow: 1,
   chall3Pow: DC.D0_01,
@@ -906,9 +925,9 @@ window.player = {
       realityShards: true
     },
     hiddenTabBits: 0,
-    hiddenSubtabBits: Array.repeat(0, 11),
+    hiddenSubtabBits: Array.repeat(0, 12),
     lastOpenTab: 0,
-    lastOpenSubtab: Array.repeat(0, 11),
+    lastOpenSubtab: Array.repeat(0, 12),
     perkLayout: 0,
     perkPhysicsEnabled: true,
     automatorEvents: {

@@ -1389,4 +1389,64 @@ export const normalAchievements = [
     checkRequirement: () => GameEnd.endState > END_STATE_MARKERS.GAME_END && !GameEnd.removeAdditionalEnd,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER
   },
+  // Boosted mod: row 19 is the permanent post-Metaverse row. These persist
+  // across Metaverse resets and merge into the main Achievement multiplier.
+  {
+    id: 191,
+    name: "Beyond the End",
+    description: "Enter the Metaverse.",
+    checkRequirement: () => Metaverse.count >= 1,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 192,
+    name: "Group Therapy",
+    description: "Form a Galaxy Group in a Metaverse run.",
+    checkRequirement: () => Metaverse.count >= 1 && Metaverse.galaxyGroups >= 1,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 193,
+    name: "Clustered",
+    description: "Form 10 Galaxy Clusters in a Metaverse run.",
+    checkRequirement: () => Metaverse.count >= 1 && Metaverse.galaxyClusters >= 10,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 194,
+    name: "Benchmark",
+    description: "Reach e1e14 Antimatter before Pelle in a Metaverse run.",
+    // Cannot be unlocked before the first Metaverse reset (count >= 1)
+    checkRequirement: () => Metaverse.count >= 1 &&
+      Metaverse.maxPrePelleAntimatter.exponent >= 1e14,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 195,
+    name: "Gridlocked",
+    description: "Earn 50 total Grid.",
+    checkRequirement: () => Metaverse.totalGrid >= 50,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 196,
+    name: "Five Universes Deep",
+    description: "Enter the Metaverse 5 times.",
+    checkRequirement: () => Metaverse.count >= 5,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 197,
+    name: "Off the Grid",
+    description: "Earn 500 total Grid.",
+    checkRequirement: () => Metaverse.totalGrid >= 500,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
+  {
+    id: 198,
+    name: "Metaverse Veteran",
+    description: "Enter the Metaverse 10 times.",
+    checkRequirement: () => Metaverse.count >= 10,
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+  },
 ];

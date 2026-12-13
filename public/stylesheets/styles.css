@@ -104,6 +104,13 @@ html {
 
   --color-pelle--base: crimson;
   --color-pelle--secondary: #00bcd4;
+
+  /* Boosted mod: Metaverse palette (ruby & gold) */
+  --color-metaverse--base: #e0115f;
+  --color-metaverse--accent: #f5c542;
+  --color-metaverse--dark: #1a0b12;
+  --color-metaverse--panel: #2a101c;
+  --color-metaverse--light: #fff1f2;
 }
 
 :root .t-metro,

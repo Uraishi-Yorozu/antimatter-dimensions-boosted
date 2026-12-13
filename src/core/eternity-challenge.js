@@ -369,6 +369,15 @@ export const EternityChallenges = {
         Perk.autocompleteEC3
       );
       minutes /= VUnlocks.fastAutoEC.effectOrDefault(1);
+      // "Antimatter Dimensions boosted" mod: when the game speed is at least x1, auto-EC completion
+      // speed scales by (game speed)^0.1, so the interval is divided by that factor. Below x1 game
+      // speed (eg. EC12's fixed 1/1000 speed) there is no correction. This is done on the interval
+      // side (not on the lastAutoEC accumulation) so that the remaining-time display stays in
+      // real time.
+      const gameSpeed = getGameSpeedupFactor();
+      if (gameSpeed >= 1) {
+        minutes /= Math.pow(gameSpeed, 0.1);
+      }
       return TimeSpan.fromMinutes(minutes).totalMilliseconds;
     }
   }

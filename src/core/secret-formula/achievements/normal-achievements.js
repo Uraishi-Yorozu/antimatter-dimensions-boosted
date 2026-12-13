@@ -1395,6 +1395,14 @@ export const normalAchievements = [
     id: 191,
     name: "Beyond the End",
     description: "Enter the Metaverse.",
+    reward: "100x multiplier to all Dimensions and Infinity gain, 10x Eternity gain. " +
+      "Dimension Boosts boost all Antimatter Dimensions.",
+    effect: 100,
+    formatEffect: value => formatX(value),
+    effects: {
+      infinitiesGain: 100,
+      eternitiesGain: 10
+    },
     checkRequirement: () => Metaverse.count >= 1,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER
   },

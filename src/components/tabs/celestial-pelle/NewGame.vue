@@ -7,6 +7,8 @@ export default {
       visible: false,
       hasMoreCosmetics: false,
       selectedSetName: "",
+      pendingGridGain: 0,
+      metaverseCount: 0,
     };
   },
   computed: {
@@ -23,9 +25,11 @@ export default {
       this.opacity = (GameEnd.endState - END_STATE_MARKERS.SHOW_NEW_GAME) * 2;
       this.hasMoreCosmetics = GlyphAppearanceHandler.lockedSets.length > 0;
       this.selectedSetName = GlyphAppearanceHandler.chosenFromModal?.name ?? "None (will choose randomly)";
+      this.pendingGridGain = Metaverse.pendingGridGain;
+      this.metaverseCount = Metaverse.count;
     },
-    startNewGame() {
-      NG.startNewGame();
+    enterMetaverse() {
+      Metaverse.enter();
     },
     openSelectionModal() {
       Modal.cosmeticSetChoice.show();
@@ -40,16 +44,20 @@ export default {
     :style="style"
   >
     <h2>
-      Reset the entire game, but keep Automator Scripts, Study Presets, Secret Themes, Secret Achievements, Options,
-      and Companion Glyph.
+      Enter the Metaverse: reset the entire game and gain {{ formatInt(pendingGridGain) }} Grid,
+      but keep your Metaverse progress, Automator Scripts, Study Presets, Secret Themes, Secret Achievements,
+      Options, and Companion Glyph.
     </h2>
+    <h3 v-if="metaverseCount">
+      You have entered the Metaverse {{ quantifyInt("time", metaverseCount) }} so far.
+    </h3>
     <h3>You can use the button in the top-right to view the game as it is right now.</h3>
     <div class="c-new-game-button-container">
       <button
         class="c-new-game-button"
-        @click="startNewGame"
+        @click="enterMetaverse"
       >
-        Start over?
+        Enter the Metaverse (+{{ formatInt(pendingGridGain) }} Grid)
       </button>
     </div>
     <br>
@@ -103,8 +111,9 @@ export default {
 
 .c-new-game-button {
   font-family: Typewriter;
-  background: grey;
-  border: black;
+  background: var(--color-metaverse--base, #e0115f);
+  color: var(--color-metaverse--light, #fff1f2);
+  border: 0.2rem solid var(--color-metaverse--accent, #f5c542);
   border-radius: var(--var-border-radius, 0.5rem);
   margin-top: 1rem;
   padding: 1rem;

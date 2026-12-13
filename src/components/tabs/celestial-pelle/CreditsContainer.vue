@@ -45,7 +45,12 @@ export default {
   watch: {
     rolling(newVal, oldVal) {
       if (GameEnd.creditsEverClosed) return;
-      if (!oldVal && newVal && this.audio === null) {
+      // "Antimatter Dimensions boosted" mod: do not start the credits music
+      // if the credits were already skipped past their end (see
+      // SpectateGame.vue), which can happen if the skip button is pressed
+      // in the same update the credits start rolling.
+      if (!oldVal && newVal && this.audio === null &&
+        GameEnd.endState < END_STATE_MARKERS.CREDITS_END) {
         this.audio = new Audio(`audio/credits.mp3`);
         this.audio.play();
       }
@@ -67,9 +72,19 @@ export default {
       this.scroll = (
         Math.clampMax(GameEnd.endState, END_STATE_MARKERS.CREDITS_END) - END_STATE_MARKERS.CREDITS_START
       ) / (END_STATE_MARKERS.SONG_END - END_STATE_MARKERS.CREDITS_START) * height;
-      if (this.audio) this.audio.volume = this.isMuted
-        ? 0
-        : Math.clamp((GameEnd.endState - END_STATE_MARKERS.CREDITS_START), 0, 0.3);
+      if (this.audio) {
+        // "Antimatter Dimensions boosted" mod: stop the credits music once
+        // the credits are over. In vanilla flow the song has already ended
+        // by CREDITS_END, so this only matters when the credits are
+        // skipped (see SpectateGame.vue); without it the song would keep
+        // playing over the Metaverse button screen.
+        if (GameEnd.endState >= END_STATE_MARKERS.CREDITS_END) {
+          this.audio.pause();
+        }
+        this.audio.volume = this.isMuted
+          ? 0
+          : Math.clamp((GameEnd.endState - END_STATE_MARKERS.CREDITS_START), 0, 0.3);
+      }
     },
   }
 };

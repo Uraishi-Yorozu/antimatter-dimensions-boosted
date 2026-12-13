@@ -9,10 +9,11 @@ export const galaxies = {
     name: "Antimatter Galaxies",
     displayOverride: () => {
       const num = player.galaxies + GalaxyGenerator.galaxies;
-      const mult = MultiplierTabHelper.globalGalaxyMult();
+      const mult = MultiplierTabHelper.globalGalaxyMult() * Metaverse.antimatterGalaxyStrengthMultiplier;
       return `${formatInt(num)}, ${formatX(mult, 2, 2)} strength`;
     },
-    multValue: () => Decimal.pow10(player.galaxies + GalaxyGenerator.galaxies),
+    multValue: () => Decimal.pow10((player.galaxies + GalaxyGenerator.galaxies) *
+      Metaverse.antimatterGalaxyStrengthMultiplier),
     isActive: true,
     icon: MultiplierTabIcons.ANTIMATTER,
   },
@@ -54,6 +55,15 @@ export const galaxies = {
     },
     isActive: () => player.dilation.totalTachyonGalaxies > 0,
     icon: MultiplierTabIcons.SPECIFIC_GLYPH("dilation"),
+  },
+  metaverse: {
+    name: "Galaxy Groups and Clusters",
+    displayOverride: () => `+${formatFloat(Metaverse.effectiveGalaxyBonus, 2)} effective Galaxies ` +
+      `(Groups +${formatFloat(Metaverse.groupEffectiveGalaxyBonus, 2)}, ` +
+      `Clusters +${formatFloat(Metaverse.clusterEffectiveGalaxyBonus, 2)})`,
+    multValue: () => Decimal.pow10(Metaverse.effectiveGalaxyBonus),
+    isActive: () => Metaverse.effectiveGalaxyBonus > 0,
+    icon: MultiplierTabIcons.GALAXY,
   },
   nerfPelle: {
     name: "Doomed Reality",

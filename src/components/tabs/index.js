@@ -19,6 +19,7 @@ import InfinityChallengesTab from "./infinity-challenges/InfinityChallengesTab";
 import InfinityDimensionsTab from "./infinity-dimensions/InfinityDimensionsTab";
 import InfinityUpgradesTab from "./infinity-upgrades/InfinityUpgradesTab";
 import LaitelaTab from "./celestial-laitela/LaitelaTab";
+import MetaverseGalaxyTab from "./metaverse/MetaverseGalaxyTab";
 import MetaverseGridTab from "./metaverse/MetaverseGridTab";
 import MetaverseMainTab from "./metaverse/MetaverseMainTab";
 import MetaverseTimeStudiesTab from "./metaverse/MetaverseTimeStudiesTab";
@@ -89,6 +90,7 @@ const TabComponents = {
   ShopTab,
   MultiplierBreakdownTab,
   MetaverseMainTab,
+  MetaverseGalaxyTab,
   MetaverseGridTab,
   MetaverseTimeStudiesTab
 };

@@ -1,9 +1,10 @@
 import { DC } from "../../constants";
 
-// Grid EC II/III raise max EC completions to 7/10; EC11 and EC12 rewards
-// are softcapped beyond the vanilla 5 completions (square root on the excess)
-const softcappedECCompletions = completions =>
-  (completions <= 5 ? completions : 5 + Math.sqrt(completions - 5));
+// Grid EC II/III raise max EC completions to 7/10; some rewards are
+// softcapped beyond the vanilla 5 completions. Completions past the 5th
+// count at a reduced rate: 10% for EC6, 40% for EC11 and EC12.
+const softcappedECCompletions = (completions, rate) =>
+  (completions <= 5 ? completions : 5 + (completions - 5) * rate);
 
 const specialInfinityGlyphDisabledEffectText = () => (PelleRifts.chaos.milestones[1].canBeApplied
   ? "The Pelle-Specific effect from Infinity Glyphs is also disabled."
@@ -95,7 +96,7 @@ export const eternityChallenges = [
     goalIncrease: DC.E250,
     reward: {
       description: "Further reduce Antimatter Dimension cost multiplier growth",
-      effect: completions => softcappedECCompletions(completions) * 0.2,
+      effect: completions => softcappedECCompletions(completions, 0.1) * 0.2,
       formatEffect: value => {
         const total = Math.round(Player.dimensionMultDecrease + Effects.sum(EternityChallenge(6).reward)) - value;
         return `-${format(value, 2, 1)} (${formatX(total, 2, 1)} total)`;
@@ -185,7 +186,7 @@ export const eternityChallenges = [
     pelleGoalIncrease: DC.E1400,
     reward: {
       description: "Further reduce Tickspeed cost multiplier growth",
-      effect: completions => softcappedECCompletions(completions) * 0.07,
+      effect: completions => softcappedECCompletions(completions, 0.4) * 0.07,
       formatEffect: value => {
         const total = Math.round(Player.tickSpeedMultDecrease + Effects.sum(EternityChallenge(11).reward)) - value;
         return `-${format(value, 2, 2)} (${formatX(total, 2, 2)} total)`;
@@ -208,7 +209,7 @@ export const eternityChallenges = [
     failedRestriction: "(Too slow for more)",
     reward: {
       description: "Infinity Dimension cost multipliers are reduced",
-      effect: completions => 1 - softcappedECCompletions(completions) * 0.008,
+      effect: completions => 1 - softcappedECCompletions(completions, 0.4) * 0.008,
       formatEffect: value => `x${formatPow(value, 3, 3)}`
     }
   }

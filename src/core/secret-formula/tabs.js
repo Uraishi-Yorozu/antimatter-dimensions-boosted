@@ -495,6 +495,14 @@ export const tabs = [
         hidable: true,
       },
       {
+        key: "galaxy-groups",
+        name: "Galaxy Groups",
+        symbol: "\u25A6",
+        component: "MetaverseGalaxyTab",
+        id: 3,
+        hidable: true,
+      },
+      {
         key: "grid",
         name: "Grid Upgrades",
         symbol: "\u25A6",

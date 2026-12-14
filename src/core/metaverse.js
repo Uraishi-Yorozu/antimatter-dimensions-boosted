@@ -46,14 +46,13 @@ export const Metaverse = {
     {
       id: "antimatterInfinity-antimatter1", branch: "antimatterInfinity", lane: 1, position: 1, cost: 3,
       name: "Antimatter I",
-      description: "Dimension Boosts are 10x stronger per Metaverse count. Keeps the SAM Perk.",
+      description: "Dimboost is 10x stronger per Metaverse count. Keeps the SAM Perk.",
       perks: [10],
     },
     {
       id: "antimatterInfinity-antimatter2", branch: "antimatterInfinity", lane: 1, position: 2, cost: 7,
       name: "Antimatter II",
-      description: "Antimatter Galaxy requirement increase is 56 instead of 60 " +
-        "(48 instead of 52 with Time Study 42). Keeps the ANR Perk.",
+      description: "Antimatter Galaxy requirement base is reduced by 4. Keeps the ANR Perk.",
       perks: [30],
     },
     {
@@ -65,28 +64,25 @@ export const Metaverse = {
     {
       id: "antimatterInfinity-achievement1", branch: "antimatterInfinity", lane: 2, position: 1, cost: 3,
       name: "Achievement I",
-      description: "Regain one Achievement every 3600 seconds of real time, up to " +
-        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
-        "every 86400 seconds.  These times are divided by (Realities + 1)^0.2. " +
-        "Keeps the ACH1 Perk.",
+      description: "Regain one Achievement per 1 hour of real time, up to Achievement 138; " +
+        "after your first Reality, per 1 day up to Achievement 178. " +
+        "These times are divided by (Realities + 1)^0.2. Keeps the ACH1 Perk.",
       perks: [201],
     },
     {
       id: "antimatterInfinity-achievement2", branch: "antimatterInfinity", lane: 2, position: 2, cost: 7,
       name: "Achievement II",
-      description: "Regain one Achievement every 1200 seconds of real time, up to " +
-        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
-        "every 21600 seconds.  These times are divided by (Realities + 1)^0.35. " +
-        "Keeps the ACH2 and ACH3 Perks.",
+      description: "Regain one Achievement per 20 minutes of real time, up to Achievement 138; " +
+        "after your first Reality, per 6 hours up to Achievement 178. " +
+        "These times are divided by (Realities + 1)^0.35. Keeps the ACH2 and ACH3 Perks.",
       perks: [202, 203],
     },
     {
       id: "antimatterInfinity-achievement3", branch: "antimatterInfinity", lane: 2, position: 3, cost: 10,
       name: "Achievement III",
-      description: "Regain one Achievement every 400 seconds of real time, up to " +
-        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
-        "every 5400 seconds.  These times are divided by (Realities + 1)^0.5. " +
-        "Keeps the ACH1, ACH4 and ACHNR Perks.",
+      description: "Regain one Achievement per 6 minutes of real time, up to Achievement 138; " +
+        "after your first Reality, per 1.5 hours up to Achievement 178. " +
+        "These times are divided by (Realities + 1)^0.5. Keeps the ACH1, ACH4 and ACHNR Perks.",
       perks: [201, 204, 205],
     },
     {
@@ -137,28 +133,28 @@ export const Metaverse = {
     {
       id: "eternityDilation-ec1", branch: "eternityDilation", lane: 2, position: 1, cost: 12,
       name: "Eternity Challenge I",
-      description: "Auto-EC completion speed scales with game speed ^0.3 instead of ^0.1. " +
+      description: "EC autocompletion speed is multiplied by game speed ^0.3 instead of ^0.1. " +
         "Keeps the TTS, ACT, PASS, IDL and PEC1 Perks.",
       perks: [104, 70, 31, 71, 60],
     },
     {
       id: "eternityDilation-ec2", branch: "eternityDilation", lane: 2, position: 2, cost: 20,
       name: "Eternity Challenge II",
-      description: "Max EC completions is now 7, but EC11 and EC12 rewards are softcapped " +
+      description: "Max EC completions is now 7, but EC11 and EC12 rewards are weakened " +
         "beyond 5 completions. Keeps the TTF, EC2R, EC1R, EC3R and PEC2 Perks.",
       perks: [105, 55, 54, 56, 61],
     },
     {
       id: "eternityDilation-ec3", branch: "eternityDilation", lane: 2, position: 3, cost: 30,
       name: "Eternity Challenge III",
-      description: "Max EC completions is now 10, and Auto-EC completion speed scales " +
-        "with game speed ^0.5. Keeps the TTM, EC5R, PEC3, ECR and ECB Perks.",
+      description: "Max EC completions is now 10, and EC autocompletion speed is multiplied " +
+        "by game speed ^0.5 instead of ^0.3. Keeps the TTM, EC5R, PEC3, ECR and ECB Perks.",
       perks: [106, 57, 62, 72, 73],
     },
     {
       id: "eternityDilation-dilation1", branch: "eternityDilation", lane: 3, position: 1, cost: 12,
       name: "Dilation I",
-      description: "Gain 10x Dilated Time, and the 2x Dilated Time upgrade is 10% stronger. " +
+      description: "Gain 10x DT, and the 2x DT upgrade is 10% stronger. " +
         "Keeps the STP and TP1 Perks.",
       perks: [17, 80],
     },
@@ -297,7 +293,7 @@ export const Metaverse = {
   // Achievement regain from the Achievement lane (rewritten by 瑞規
   // 2026-12-14, explicitly on a real-time basis): the highest purchased
   // tier sets the period. Achievements up to 138 are regained every
-  // 3600 / 1200 / 400 seconds; after the first Reality, Achievements up
+  // 3600 / 1200 / 360 seconds; after the first Reality, Achievements up
   // to 178 use 86400 / 21600 / 5400 seconds. The period is divided by
   // (Realities + 1) ^ (0.2 / 0.35 / 0.5). Accumulation uses real elapsed
   // time (see Achievements.autoAchieveUpdate), so game speed, the x100
@@ -307,7 +303,7 @@ export const Metaverse = {
     const tier = this.achievementRegainTier;
     if (tier === 0) return Infinity;
     const baseSeconds = achievementId <= 138
-      ? [0, 3600, 1200, 400][tier]
+      ? [0, 3600, 1200, 360][tier]
       : [0, 86400, 21600, 5400][tier];
     const exponent = [0, 0.2, 0.35, 0.5][tier];
     return baseSeconds * 1000 / Math.pow(Currency.realities.value + 1, exponent);

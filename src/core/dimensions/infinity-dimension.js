@@ -26,6 +26,13 @@ export function infinityDimensionCommonMultiplier() {
     mult = mult.times(replicantiMult());
   }
 
+  // Grid Antimatter III: the Dimension Boost multiplier boosts Infinity
+  // Dimensions by ^0.05
+  const dimboostExponent = Metaverse.dimboostInfinityDimensionExponent;
+  if (dimboostExponent > 0) {
+    mult = mult.times(DimBoost.power.pow(DimBoost.purchasedBoosts * dimboostExponent).clampMin(1));
+  }
+
   return mult;
 }
 

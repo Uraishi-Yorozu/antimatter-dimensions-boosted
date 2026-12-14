@@ -33,7 +33,7 @@ export const dilationUpgrades = {
         ), 2, 2)} Dilated Time gain`
         : "Double Dilated Time gain"),
     effect: bought => {
-      const base = 2 * Effects.product(
+      const base = 2 * Metaverse.dilationUpgrade1BaseMultiplier * Effects.product(
         SingularityMilestone.dilatedTimeFromSingularities,
         Achievement(187)
       );

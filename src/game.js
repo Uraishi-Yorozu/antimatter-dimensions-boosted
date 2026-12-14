@@ -88,7 +88,7 @@ export function breakInfinity() {
 
 export function gainedInfinityPoints() {
   const div = Effects.min(
-    308,
+    Metaverse.ipFormulaDivisor,
     Achievement(103),
     TimeStudy(111)
   );
@@ -96,6 +96,7 @@ export function gainedInfinityPoints() {
     return Decimal.pow10(player.records.thisInfinity.maxAM.log10() / div - 0.75)
       .timesEffectsOf(PelleRifts.vacuum)
       .times(Pelle.specialGlyphEffect.infinity)
+      .times(Metaverse.ipGainMultiplier)
       .floor();
   }
   let ip = player.break
@@ -104,7 +105,7 @@ export function gainedInfinityPoints() {
   if (Effarig.isRunning && Effarig.currentStage === EFFARIG_STAGES.ETERNITY) {
     ip = ip.min(DC.E200);
   }
-  ip = ip.times(GameCache.totalIPMult.value);
+  ip = ip.times(GameCache.totalIPMult.value).times(Metaverse.ipGainMultiplier);
   if (Teresa.isRunning) {
     ip = ip.pow(0.55);
   } else if (V.isRunning) {
@@ -137,7 +138,9 @@ function totalEPMult() {
 
 export function gainedEternityPoints() {
   let ep = DC.D5.pow(player.records.thisEternity.maxIP.plus(
-    gainedInfinityPoints()).log10() / (308 - PelleRifts.recursion.effectValue.toNumber()) - 0.7).times(totalEPMult());
+    gainedInfinityPoints()).log10() /
+    (Metaverse.epFormulaDivisor - PelleRifts.recursion.effectValue.toNumber()) - 0.7)
+    .times(totalEPMult()).times(Metaverse.epGainMultiplier);
 
   if (Teresa.isRunning) {
     ep = ep.pow(0.55);
@@ -154,7 +157,8 @@ export function gainedEternityPoints() {
 }
 
 export function requiredIPForEP(epAmount) {
-  return Decimal.pow10(308 * (Decimal.log(Decimal.divide(epAmount, totalEPMult()), 5) + 0.7))
+  return Decimal.pow10(Metaverse.epFormulaDivisor *
+    (Decimal.log(Decimal.divide(epAmount, totalEPMult().times(Metaverse.epGainMultiplier)), 5) + 0.7))
     .clampMin(Number.MAX_VALUE);
 }
 
@@ -592,7 +596,7 @@ export function gameLoop(passDiff, options = {}) {
     // double-apply the game speed.
     const autoECGameSpeed = getGameSpeedupFactor();
     player.reality.lastAutoEC += autoECGameSpeed >= 1
-      ? realDiff * Math.pow(autoECGameSpeed, 0.1)
+      ? realDiff * Math.pow(autoECGameSpeed, Metaverse.autoECGameSpeedExponent)
       : realDiff;
   }
 
@@ -652,7 +656,8 @@ export function gameLoop(passDiff, options = {}) {
   }
 
   laitelaRealityTick(realDiff);
-  Achievements.autoAchieveUpdate(diff);
+  // The Grid Achievement lane accumulates realDiff (real time); the vanilla timer uses diff (game time).
+  Achievements.autoAchieveUpdate(diff, realDiff);
   V.checkForUnlocks();
   AutomatorBackend.update(realDiff);
   Pelle.gameLoop(realDiff);

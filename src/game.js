@@ -583,7 +583,18 @@ export function gameLoop(passDiff, options = {}) {
   Currency.realities.add(uncountabilityGain);
   Currency.perkPoints.add(uncountabilityGain);
 
-  if (Perk.autocompleteEC1.canBeApplied) player.reality.lastAutoEC += realDiff;
+  if (Perk.autocompleteEC1.canBeApplied) {
+    // "Antimatter Dimensions boosted" mod: when the game speed is at least x1, auto-EC completion
+    // progresses (game speed)^0.1 times as fast, applied here on the accumulation side so the
+    // factor only affects time actually spent at that speed. Below x1 game speed (eg. EC12's
+    // fixed 1/1000 speed) there is no correction. realDiff is real elapsed time (including the
+    // real-time chunks simulateTime() passes during offline progress), so this does not
+    // double-apply the game speed.
+    const autoECGameSpeed = getGameSpeedupFactor();
+    player.reality.lastAutoEC += autoECGameSpeed >= 1
+      ? realDiff * Math.pow(autoECGameSpeed, 0.1)
+      : realDiff;
+  }
 
   EternityChallenge(12).tryFail();
   Achievements._power.invalidate();

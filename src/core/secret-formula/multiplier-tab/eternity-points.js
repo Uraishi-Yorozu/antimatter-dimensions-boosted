@@ -22,7 +22,8 @@ export const EP = {
     isBase: true,
     fakeValue: DC.D5,
     multValue: () => DC.D5.pow(player.records.thisEternity.maxIP.plus(
-      gainedInfinityPoints()).log10() / (308 - PelleRifts.recursion.effectValue.toNumber()) - 0.7),
+      gainedInfinityPoints()).log10() /
+      (Metaverse.epFormulaDivisor - PelleRifts.recursion.effectValue.toNumber()) - 0.7),
     isActive: () => PlayerProgress.eternityUnlocked(),
     icon: MultiplierTabIcons.CONVERT_FROM("IP"),
   },
@@ -37,10 +38,11 @@ export const EP = {
   divisor: {
     name: "Pelle - EP Formula Improvement",
     displayOverride: () => {
-      const div = 308 - PelleRifts.recursion.effectValue.toNumber();
-      return `log(IP)/${formatInt(308)} ➜ log(IP)/${format(div, 2, 2)}`;
+      const div = Metaverse.epFormulaDivisor - PelleRifts.recursion.effectValue.toNumber();
+      return `log(IP)/${formatInt(Metaverse.epFormulaDivisor)} ➜ log(IP)/${format(div, 2, 2)}`;
     },
-    powValue: () => 308 / (308 - PelleRifts.recursion.effectValue.toNumber()),
+    powValue: () => Metaverse.epFormulaDivisor /
+      (Metaverse.epFormulaDivisor - PelleRifts.recursion.effectValue.toNumber()),
     isActive: () => PelleRifts.recursion.canBeApplied,
     icon: MultiplierTabIcons.DIVISOR("EP"),
   },

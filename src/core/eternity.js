@@ -97,7 +97,10 @@ export function eternity(force, auto, specialConditions = {}) {
   }
 
   initializeChallengeCompletions();
-  initializeResourcesAfterEternity();
+  initializeResourcesAfterEternity(
+    Metaverse.keepTimeShardsOnEternity &&
+    player.challenge.eternity.current === 0 &&
+    !specialConditions.enteringEC);
 
   if (!EternityMilestone.keepAutobuyers.isReached && !(Pelle.isDoomed && PelleUpgrade.keepAutobuyers.canBeApplied)) {
     // Fix infinity because it can only break after big crunch autobuyer interval is maxed
@@ -182,7 +185,7 @@ export function initializeChallengeCompletions(isReality) {
   player.challenge.infinity.current = 0;
 }
 
-export function initializeResourcesAfterEternity() {
+export function initializeResourcesAfterEternity(keepTimeShards = false) {
   player.sacrificed = DC.D0;
   Currency.infinities.reset();
   player.records.bestInfinity.time = 999999999999;
@@ -196,7 +199,8 @@ export function initializeResourcesAfterEternity() {
   player.partInfinitied = 0;
   player.IPMultPurchases = 0;
   Currency.infinityPower.reset();
-  Currency.timeShards.reset();
+  // Grid Eternity III keeps Time Shards on Eternity outside an EC
+  if (!keepTimeShards) Currency.timeShards.reset();
   player.records.thisEternity.time = 0;
   player.records.thisEternity.realTime = 0;
   player.totalTickGained = 0;
@@ -273,7 +277,7 @@ class EPMultiplierState extends GameMechanicState {
   constructor() {
     super({});
     this.cachedCost = new Lazy(() => this.costAfterCount(player.epmultUpgrades));
-    this.cachedEffectValue = new Lazy(() => DC.D5.pow(player.epmultUpgrades));
+    this.cachedEffectValue = new Lazy(() => Decimal.pow(Metaverse.epMultBase, player.epmultUpgrades));
   }
 
   get isAffordable() {
@@ -295,7 +299,7 @@ class EPMultiplierState extends GameMechanicState {
     player.epmultUpgrades = value;
     this.cachedCost.invalidate();
     this.cachedEffectValue.invalidate();
-    Autobuyer.eternity.bumpAmount(DC.D5.pow(diff));
+    Autobuyer.eternity.bumpAmount(Decimal.pow(Metaverse.epMultBase, diff));
   }
 
   get isCustomEffect() {

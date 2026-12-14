@@ -107,7 +107,13 @@ export function buyDilationUpgrade(id, bulk = 1) {
 export function getTachyonGalaxyMult(thresholdUpgrade) {
   // This specifically needs to be an undefined check because sometimes thresholdUpgrade is zero
   const upgrade = thresholdUpgrade === undefined ? DilationUpgrade.galaxyThreshold.effectValue : thresholdUpgrade;
-  const thresholdMult = 3.65 * upgrade + 0.35;
+  // Grid Dilation II: 1 + (other multipliers) * (0.3 + 0.05 - 0.002 * purchase
+  // + 3.65 * 0.8^purchase), with the -0.002 term applying up to 25 purchases.
+  // The vanilla form is 1 + (3.65 * 0.8^purchase + 0.35) * glyphReduction.
+  const purchase = player.dilation.rebuyables[2];
+  const thresholdMult = Metaverse.dilationUpgrade2Stronger
+    ? 0.35 - 0.002 * Math.min(purchase, 25) + 3.65 * upgrade
+    : 3.65 * upgrade + 0.35;
   const glyphEffect = getAdjustedGlyphEffect("dilationgalaxyThreshold");
   const glyphReduction = glyphEffect === 0 ? 1 : glyphEffect;
   const power = DilationUpgrade.galaxyThresholdPelle.canBeApplied
@@ -119,11 +125,13 @@ export function getDilationGainPerSecond() {
   if (Pelle.isDoomed) {
     const tachyonEffect = Currency.tachyonParticles.value.pow(PelleRifts.paradox.milestones[1].effectOrDefault(1));
     return new Decimal(tachyonEffect)
+      .times(Metaverse.dilatedTimeGainMultiplier)
       .timesEffectsOf(DilationUpgrade.dtGain, DilationUpgrade.dtGainPelle, DilationUpgrade.flatDilationMult)
       .times(ShopPurchase.dilatedTimePurchases.currentMult ** 0.5)
       .times(Pelle.specialGlyphEffect.dilation).div(1e5);
   }
   let dtRate = new Decimal(Currency.tachyonParticles.value)
+    .times(Metaverse.dilatedTimeGainMultiplier)
     .timesEffectsOf(
       DilationUpgrade.dtGain,
       Achievement(132),
@@ -143,7 +151,9 @@ export function getDilationGainPerSecond() {
 }
 
 export function tachyonGainMultiplier() {
-  if (Pelle.isDisabled("tpMults")) return new Decimal(1);
+  if (Pelle.isDisabled("tpMults")) {
+    return Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3]);
+  }
   const pow = Enslaved.isRunning ? Enslaved.tachyonNerf : 1;
   return DC.D1.timesEffectsOf(
     DilationUpgrade.tachyonGain,
@@ -152,7 +162,7 @@ export function tachyonGainMultiplier() {
     RealityUpgrade(4),
     RealityUpgrade(8),
     RealityUpgrade(15)
-  ).pow(pow);
+  ).times(Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3])).pow(pow);
 }
 
 export function rewardTP() {

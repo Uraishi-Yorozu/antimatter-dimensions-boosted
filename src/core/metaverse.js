@@ -1,8 +1,9 @@
 // "Antimatter Dimensions boosted" mod: the Metaverse layer.
 //
 // Persistent state, the reset itself, Grid gain, Galaxy Group/Cluster
-// effects, and display helpers for the Metaverse tab. Tree nodes and the
-// Metaverse Time Study variant are still undecided.
+// effects, the Antimatter/Eternity Grid tree branches, and display helpers
+// for the Metaverse tab. The Metaverse Time Study variant is still
+// undecided.
 export const Metaverse = {
   // The 4 permanent-tree branches, divided by progression stage (reduced
   // from the earlier 8-branch split on 2026-12-13).
@@ -25,6 +26,352 @@ export const Metaverse = {
   clusterEffectiveGalaxies: 2,
   clusterEffectCap: 20,
   antimatterGalaxyStrengthPerGroup: 0.01,
+
+
+  // Grid tree nodes (designed by 瑞規 in the Grid枝エディタ, implemented
+  // 2026-12-14). Each implemented branch is a root node forking into three
+  // lanes of three nodes; a lane node requires the previous node in its
+  // lane, and lane heads require the root. Purchases are permanent and
+  // cannot be respecced. "perks" lists Perk ids that the node permanently
+  // keeps/grants (see PerkState.isBought in perks.js).
+  treeNodes: [
+    // Antimatter & Infinity branch (64 Grid total)
+    {
+      id: "antimatterInfinity-root", branch: "antimatterInfinity", lane: 0, position: 0, cost: 4,
+      name: "Infinity Formula",
+      description: "The IP gain formula divisor is 275 instead of 308. " +
+        "Each upgrade bought in this branch multiplies IP gain by 4.",
+      perks: [],
+    },
+    {
+      id: "antimatterInfinity-antimatter1", branch: "antimatterInfinity", lane: 1, position: 1, cost: 3,
+      name: "Antimatter I",
+      description: "Dimension Boosts are 10x stronger per Metaverse count. Keeps the SAM Perk.",
+      perks: [10],
+    },
+    {
+      id: "antimatterInfinity-antimatter2", branch: "antimatterInfinity", lane: 1, position: 2, cost: 7,
+      name: "Antimatter II",
+      description: "Antimatter Galaxy requirement increase is 56 instead of 60 " +
+        "(48 instead of 52 with Time Study 42). Keeps the ANR Perk.",
+      perks: [30],
+    },
+    {
+      id: "antimatterInfinity-antimatter3", branch: "antimatterInfinity", lane: 1, position: 3, cost: 10,
+      name: "Antimatter III",
+      description: "The Dimension Boost multiplier boosts Infinity Dimensions by ^0.05.",
+      perks: [],
+    },
+    {
+      id: "antimatterInfinity-achievement1", branch: "antimatterInfinity", lane: 2, position: 1, cost: 3,
+      name: "Achievement I",
+      description: "Regain one Achievement every 3600 seconds of real time, up to " +
+        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
+        "every 86400 seconds.  These times are divided by (Realities + 1)^0.2. " +
+        "Keeps the ACH1 Perk.",
+      perks: [201],
+    },
+    {
+      id: "antimatterInfinity-achievement2", branch: "antimatterInfinity", lane: 2, position: 2, cost: 7,
+      name: "Achievement II",
+      description: "Regain one Achievement every 1200 seconds of real time, up to " +
+        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
+        "every 21600 seconds.  These times are divided by (Realities + 1)^0.35. " +
+        "Keeps the ACH2 and ACH3 Perks.",
+      perks: [202, 203],
+    },
+    {
+      id: "antimatterInfinity-achievement3", branch: "antimatterInfinity", lane: 2, position: 3, cost: 10,
+      name: "Achievement III",
+      description: "Regain one Achievement every 400 seconds of real time, up to " +
+        "Achievement 138. After your first Reality, Achievements 139 to 178 are regained " +
+        "every 5400 seconds.  These times are divided by (Realities + 1)^0.5. " +
+        "Keeps the ACH1, ACH4 and ACHNR Perks.",
+      perks: [201, 204, 205],
+    },
+    {
+      id: "antimatterInfinity-infinity1", branch: "antimatterInfinity", lane: 3, position: 1, cost: 3,
+      name: "Infinity I",
+      description: "Replicanti Chance cap is 1000%. Keeps the IDAS Perk.",
+      perks: [101],
+    },
+    {
+      id: "antimatterInfinity-infinity2", branch: "antimatterInfinity", lane: 3, position: 2, cost: 7,
+      name: "Infinity II",
+      description: "Replicanti speed is 10x. Keeps the REPAS Perk.",
+      perks: [102],
+    },
+    {
+      id: "antimatterInfinity-infinity3", branch: "antimatterInfinity", lane: 3, position: 3, cost: 10,
+      name: "Infinity III",
+      description: "Keep Dimension Boosts and Infinity Power on Infinity.",
+      perks: [],
+    },
+    // Eternity & Dilation branch (194 Grid total)
+    {
+      id: "eternityDilation-root", branch: "eternityDilation", lane: 0, position: 0, cost: 8,
+      name: "Eternity Formula",
+      description: "The EP gain formula divisor is 295 instead of 308. " +
+        "Each upgrade bought in this branch multiplies EP gain by 3.",
+      perks: [],
+    },
+    {
+      id: "eternityDilation-eternity1", branch: "eternityDilation", lane: 1, position: 1, cost: 12,
+      name: "Eternity I",
+      description: "The 5x EP upgrade is now 10x EP. Keeps the SIP1 and SEP1 Perks.",
+      perks: [12, 14],
+    },
+    {
+      id: "eternityDilation-eternity2", branch: "eternityDilation", lane: 1, position: 2, cost: 20,
+      name: "Eternity II",
+      description: "Antimatter Galaxies are 10% stronger. Keeps the SIP2 and SEP2 Perks.",
+      perks: [13, 15],
+    },
+    {
+      id: "eternityDilation-eternity3", branch: "eternityDilation", lane: 1, position: 3, cost: 30,
+      name: "Eternity III",
+      description: "Keep Time Shards on Eternity when not in an Eternity Challenge. " +
+        "Keeps the IDR and SEP3 Perks.",
+      perks: [51, 16],
+    },
+    {
+      id: "eternityDilation-ec1", branch: "eternityDilation", lane: 2, position: 1, cost: 12,
+      name: "Eternity Challenge I",
+      description: "Auto-EC completion speed scales with game speed ^0.3 instead of ^0.1. " +
+        "Keeps the TTS, ACT, PASS, IDL and PEC1 Perks.",
+      perks: [104, 70, 31, 71, 60],
+    },
+    {
+      id: "eternityDilation-ec2", branch: "eternityDilation", lane: 2, position: 2, cost: 20,
+      name: "Eternity Challenge II",
+      description: "Max EC completions is now 7, but EC11 and EC12 rewards are softcapped " +
+        "beyond 5 completions. Keeps the TTF, EC2R, EC1R, EC3R and PEC2 Perks.",
+      perks: [105, 55, 54, 56, 61],
+    },
+    {
+      id: "eternityDilation-ec3", branch: "eternityDilation", lane: 2, position: 3, cost: 30,
+      name: "Eternity Challenge III",
+      description: "Max EC completions is now 10, and Auto-EC completion speed scales " +
+        "with game speed ^0.5. Keeps the TTM, EC5R, PEC3, ECR and ECB Perks.",
+      perks: [106, 57, 62, 72, 73],
+    },
+    {
+      id: "eternityDilation-dilation1", branch: "eternityDilation", lane: 3, position: 1, cost: 12,
+      name: "Dilation I",
+      description: "Gain 10x Dilated Time, and the 2x Dilated Time upgrade is 10% stronger. " +
+        "Keeps the STP and TP1 Perks.",
+      perks: [17, 80],
+    },
+    {
+      id: "eternityDilation-dilation2", branch: "eternityDilation", lane: 3, position: 2, cost: 20,
+      name: "Dilation II",
+      description: "The 2nd Dilation Upgrade is stronger, up to 25 purchases. " +
+        "Keeps the TP2 and TP3 Perks.",
+      perks: [81, 82],
+    },
+    {
+      id: "eternityDilation-dilation3", branch: "eternityDilation", lane: 3, position: 3, cost: 30,
+      name: "Dilation III",
+      description: "TP gain is multiplied by 1.2 per purchase of the 3rd Dilation Upgrade. " +
+        "Keeps the TP4 and TGR Perks.",
+      perks: [83, 52],
+    },
+  ],
+
+  treeNode(id) {
+    return this.treeNodes.find(node => node.id === id);
+  },
+
+  isNodePurchased(id) {
+    return Boolean(this.state.treePurchases?.[id]);
+  },
+
+  nodeRequirement(id) {
+    const node = this.treeNode(id);
+    if (!node || node.lane === 0) return null;
+    if (node.position === 1) return `${node.branch}-root`;
+    return this.treeNodes.find(other =>
+      other.branch === node.branch && other.lane === node.lane &&
+      other.position === node.position - 1)?.id ?? null;
+  },
+
+  canPurchaseNode(id) {
+    const node = this.treeNode(id);
+    if (!node || this.isNodePurchased(id) || this.grid < node.cost) return false;
+    const requirement = this.nodeRequirement(id);
+    return requirement === null || this.isNodePurchased(requirement);
+  },
+
+  purchaseNode(id) {
+    if (!this.canPurchaseNode(id)) return false;
+    const node = this.treeNode(id);
+    // Remember which granted Perks were already effective, so their
+    // onPurchased side effects only run for newly granted Perks.
+    const newlyGranted = node.perks
+      .map(perkId => Perks.find(perkId))
+      .filter(perk => perk && !perk.isBought);
+    const alreadyBoughtWithPP = node.perks
+      .map(perkId => Perks.find(perkId))
+      .filter(perk => perk && player.reality.perks.has(perk.id));
+    this.state.grid -= node.cost;
+    this.state.treePurchases[id] = true;
+    // A Perk bought with Perk Points that a Grid node now keeps is refunded,
+    // since the Grid grant makes the PP purchase redundant.
+    for (const perk of alreadyBoughtWithPP) {
+      player.reality.perks.delete(perk.id);
+      Currency.perkPoints.add(1);
+    }
+    for (const perk of newlyGranted) {
+      perk.onPurchased();
+    }
+    GameCache.buyablePerks.invalidate();
+    GameCache.achievementPeriod.invalidate();
+    return true;
+  },
+
+  // Perk id -> granting node ids, built once for the hot isBought path.
+  // A Perk can be kept by more than one node (ACH1 by Achievement I and III).
+  get gridPerkNodeMap() {
+    if (!this._gridPerkNodeMap) {
+      this._gridPerkNodeMap = {};
+      for (const node of this.treeNodes) {
+        for (const perkId of node.perks) {
+          if (!this._gridPerkNodeMap[perkId]) this._gridPerkNodeMap[perkId] = [];
+          this._gridPerkNodeMap[perkId].push(node.id);
+        }
+      }
+    }
+    return this._gridPerkNodeMap;
+  },
+
+  hasGridPerk(perkId) {
+    const nodeIds = this.gridPerkNodeMap[perkId];
+    return nodeIds !== undefined && nodeIds.some(nodeId => this.isNodePurchased(nodeId));
+  },
+
+  branchPurchasedCount(branchKey) {
+    return this.treeNodes.countWhere(node =>
+      node.branch === branchKey && this.isNodePurchased(node.id));
+  },
+
+  // Branch root effects: each purchased node in the branch (including the
+  // root itself) multiplies IP/EP gain.
+  get ipGainMultiplier() {
+    return Math.pow(4, this.branchPurchasedCount("antimatterInfinity"));
+  },
+
+  get epGainMultiplier() {
+    return Math.pow(3, this.branchPurchasedCount("eternityDilation"));
+  },
+
+  get ipFormulaDivisor() {
+    return this.isNodePurchased("antimatterInfinity-root") ? 275 : 308;
+  },
+
+  get epFormulaDivisor() {
+    return this.isNodePurchased("eternityDilation-root") ? 295 : 308;
+  },
+
+  get dimboostStrengthMultiplier() {
+    return this.isNodePurchased("antimatterInfinity-antimatter1")
+      ? Math.pow(10, this.count)
+      : 1;
+  },
+
+  get galaxyRequirementIncreaseReduction() {
+    return this.isNodePurchased("antimatterInfinity-antimatter2") ? 4 : 0;
+  },
+
+  get dimboostInfinityDimensionExponent() {
+    return this.isNodePurchased("antimatterInfinity-antimatter3") ? 0.05 : 0;
+  },
+
+  // Highest purchased Achievement-lane tier (0 = none).
+  get achievementRegainTier() {
+    if (this.isNodePurchased("antimatterInfinity-achievement3")) return 3;
+    if (this.isNodePurchased("antimatterInfinity-achievement2")) return 2;
+    if (this.isNodePurchased("antimatterInfinity-achievement1")) return 1;
+    return 0;
+  },
+
+  // Achievement regain from the Achievement lane (rewritten by 瑞規
+  // 2026-12-14, explicitly on a real-time basis): the highest purchased
+  // tier sets the period. Achievements up to 138 are regained every
+  // 3600 / 1200 / 400 seconds; after the first Reality, Achievements up
+  // to 178 use 86400 / 21600 / 5400 seconds. The period is divided by
+  // (Realities + 1) ^ (0.2 / 0.35 / 0.5). Accumulation uses real elapsed
+  // time (see Achievements.autoAchieveUpdate), so game speed, the x100
+  // boost, Black Holes and EC12 do not affect it; offline time counts at
+  // its real elapsed rate, matching the Auto-EC accumulator convention.
+  achievementRegainPeriodMs(achievementId) {
+    const tier = this.achievementRegainTier;
+    if (tier === 0) return Infinity;
+    const baseSeconds = achievementId <= 138
+      ? [0, 3600, 1200, 400][tier]
+      : [0, 86400, 21600, 5400][tier];
+    const exponent = [0, 0.2, 0.35, 0.5][tier];
+    return baseSeconds * 1000 / Math.pow(Currency.realities.value + 1, exponent);
+  },
+
+  // Next Achievement the lane will regain, in number order. Before the
+  // first Reality only Achievements up to 138 are eligible; afterwards
+  // the range extends to 178.
+  get nextAchievementRegainTarget() {
+    if (this.achievementRegainTier === 0) return undefined;
+    const maxId = Currency.realities.value > 0 ? 178 : 138;
+    return Achievements.all.find(achievement =>
+      achievement.id <= maxId && !achievement.isUnlocked);
+  },
+
+  get replicantiChanceMultiplier() {
+    return this.isNodePurchased("antimatterInfinity-infinity1") ? 10 : 1;
+  },
+
+  get replicantiSpeedMultiplier() {
+    return this.isNodePurchased("antimatterInfinity-infinity2") ? 10 : 1;
+  },
+
+  get keepDimboostAndInfinityPower() {
+    return this.isNodePurchased("antimatterInfinity-infinity3");
+  },
+
+  // Base of the repeatable EP multiplier upgrade: 5x per purchase, or
+  // 10x per purchase with Eternity I.
+  get epMultBase() {
+    return this.isNodePurchased("eternityDilation-eternity1") ? 10 : 5;
+  },
+
+  get keepTimeShardsOnEternity() {
+    return this.isNodePurchased("eternityDilation-eternity3");
+  },
+
+  get autoECGameSpeedExponent() {
+    if (this.isNodePurchased("eternityDilation-ec3")) return 0.5;
+    if (this.isNodePurchased("eternityDilation-ec1")) return 0.3;
+    return 0.1;
+  },
+
+  get ecMaxCompletions() {
+    if (this.isNodePurchased("eternityDilation-ec3")) return 10;
+    if (this.isNodePurchased("eternityDilation-ec2")) return 7;
+    return 5;
+  },
+
+  get dilatedTimeGainMultiplier() {
+    return this.isNodePurchased("eternityDilation-dilation1") ? 10 : 1;
+  },
+
+  get dilationUpgrade1BaseMultiplier() {
+    return this.isNodePurchased("eternityDilation-dilation1") ? 1.1 : 1;
+  },
+
+  get dilationUpgrade2Stronger() {
+    return this.isNodePurchased("eternityDilation-dilation2");
+  },
+
+  get tpGainPerDilationUpgrade3() {
+    return this.isNodePurchased("eternityDilation-dilation3") ? 1.2 : 1;
+  },
 
   get state() {
     return player.metaverse;
@@ -187,7 +534,9 @@ export const Metaverse = {
   // Group/Cluster effective-Galaxy bonus in the tickspeed calculation.
   // Replicanti and Tachyon Galaxies are not strengthened.
   get antimatterGalaxyStrengthMultiplier() {
-    return 1 + this.galaxyGroups * this.antimatterGalaxyStrengthPerGroup;
+    const groupStrength = 1 + this.galaxyGroups * this.antimatterGalaxyStrengthPerGroup;
+    const gridStrength = this.isNodePurchased("eternityDilation-eternity2") ? 1.1 : 1;
+    return groupStrength * gridStrength;
   },
 
   // Antimatter Galaxies as counted by the game, including Galaxy Generator
@@ -229,6 +578,18 @@ export const Metaverse = {
     // Metaverse reset, not on Reality.
     this.state.timeStudies.canRespec = true;
     NG.startNewGame();
+    // Grid-kept Perks apply from the start of the new run. SAM and ACHNR
+    // need their start-of-run side effects applied explicitly; SIP/SEP/STP
+    // flow through their normal starting-value/unlock paths.
+    if (this.hasGridPerk(10)) Currency.antimatter.bumpTo(5e130);
+    if (this.hasGridPerk(205)) {
+      if (Achievements.preReality.some(a => !a.isUnlocked)) {
+        player.reality.gainedAutoAchievements = true;
+      }
+      for (const achievement of Achievements.preReality) {
+        achievement.unlock(true);
+      }
+    }
     return gain;
   },
 };

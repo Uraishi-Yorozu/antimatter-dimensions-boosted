@@ -29,6 +29,26 @@ class PerkState extends SetPurchasableMechanicState {
     return player.reality.perks;
   }
 
+  // "Antimatter Dimensions boosted" mod: Grid tree nodes permanently keep
+  // certain Perks. Those Perks count as bought everywhere (effects, Pelle
+  // useless-perk disabling, starting currencies) without entering
+  // player.reality.perks, which only tracks Perk Point purchases.
+  get isGridGranted() {
+    return Metaverse.hasGridPerk(this.id);
+  }
+
+  get isBought() {
+    return this.set.has(this.id) || this.isGridGranted;
+  }
+
+  set isBought(value) {
+    if (value) {
+      this.set.add(this.id);
+    } else {
+      this.set.delete(this.id);
+    }
+  }
+
   get cost() {
     return 1;
   }

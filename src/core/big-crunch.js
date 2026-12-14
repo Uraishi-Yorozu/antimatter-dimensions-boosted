@@ -58,7 +58,7 @@ export function bigCrunchReset(
     if (Pelle.isDoomed) PelleStrikes.infinity.trigger();
   }
 
-  bigCrunchResetValues(enteringAntimatterChallenge);
+  bigCrunchResetValues(enteringAntimatterChallenge, !forced);
   EventHub.dispatch(GAME_EVENT.BIG_CRUNCH_AFTER);
 }
 
@@ -117,13 +117,22 @@ function bigCrunchTabChange(firstInfinity) {
   }
 }
 
-export function bigCrunchResetValues(enteringAntimatterChallenge) {
+export function bigCrunchResetValues(enteringAntimatterChallenge, isNormalCrunch = false) {
   const currentReplicanti = Replicanti.amount;
   const currentReplicantiGalaxies = player.replicanti.galaxies;
+  // Grid Infinity III keeps Dimension Boosts and Infinity Power on a
+  // normal Infinity (not on forced challenge/Reality resets)
+  const keepBoostsAndPower = isNormalCrunch && Metaverse.keepDimboostAndInfinityPower;
+  const keptBoosts = player.dimensionBoosts;
+  const keptInfinityPower = Currency.infinityPower.value;
   // For unknown reasons, everything but keeping of RGs (including resetting of RGs)
   // is done in the function called below. For now, we're just trying to keep
   // code structure similar to what it was before to avoid new bugs.
   secondSoftReset(enteringAntimatterChallenge);
+  if (keepBoostsAndPower) {
+    player.dimensionBoosts = Math.max(keptBoosts, player.dimensionBoosts);
+    Currency.infinityPower.value = keptInfinityPower;
+  }
 
   let remainingGalaxies = 0;
   if (Achievement(95).isUnlocked && !Pelle.isDoomed) {

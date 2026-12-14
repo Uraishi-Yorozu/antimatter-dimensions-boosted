@@ -67,7 +67,10 @@ export class Galaxy {
   }
 
   static get costMult() {
-    return Effects.min(NormalChallenge(10).isRunning ? 90 : 60, TimeStudy(42));
+    // Grid Antimatter II reduces the requirement increase by 4
+    // (60 -> 56, or 52 -> 48 with Time Study 42)
+    return Effects.min(NormalChallenge(10).isRunning ? 90 : 60, TimeStudy(42)) -
+      Metaverse.galaxyRequirementIncreaseReduction;
   }
 
   static get baseCost() {

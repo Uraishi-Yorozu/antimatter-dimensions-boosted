@@ -134,6 +134,8 @@ export function totalReplicantiSpeedMult(overCap) {
   totalMult = totalMult.times(PelleRifts.decay.effectValue);
   totalMult = totalMult.times(Pelle.specialGlyphEffect.replication);
   totalMult = totalMult.times(ShopPurchase.replicantiPurchases.currentMult);
+  // Grid Infinity II: Replicanti speed is 10x
+  totalMult = totalMult.times(Metaverse.replicantiSpeedMultiplier);
   if (Pelle.isDisabled("replicantiIntervalMult")) return totalMult;
 
   const preCelestialEffects = Effects.product(
@@ -188,7 +190,8 @@ export function replicantiLoop(diff) {
   else player.replicanti.timer = 0;
   tickCount = tickCount.floor();
 
-  const singleTickAvg = Replicanti.amount.times(player.replicanti.chance);
+  const effectiveChance = player.replicanti.chance * Metaverse.replicantiChanceMultiplier;
+  const singleTickAvg = Replicanti.amount.times(effectiveChance);
   // Note that code inside this conditional won't necessarily run every game tick; when game ticks are slower than
   // replicanti ticks, then tickCount will look like [0, 0, 0, 1, 0, 0, ...] on successive game ticks
   if (tickCount.gte(100) || (singleTickAvg.gte(10) && tickCount.gte(1))) {
@@ -202,7 +205,7 @@ export function replicantiLoop(diff) {
     }
 
     // Note that remainingGain is in log10 terms.
-    let remainingGain = tickCount.times(Math.log(player.replicanti.chance + 1)).times(LOG10_E);
+    let remainingGain = tickCount.times(Math.log(effectiveChance + 1)).times(LOG10_E);
     // It is intended to be possible for both of the below conditionals to trigger.
     if (!isUncapped || Replicanti.amount.lte(replicantiCap())) {
       // Some of the gain is "used up" below e308, but if replicanti are uncapped
@@ -226,12 +229,15 @@ export function replicantiLoop(diff) {
     // Multiple ticks but "slow" gain: This happens at low replicanti chance and amount with a fast interval, which
     // can happen often in early cel7. In this case we "batch" ticks together as full doubling events and then draw
     // from a Poisson distribution for how many times to do that. Any leftover ticks are used as binomial samples
-    const batchTicks = Math.floor(tickCount.toNumber() * Math.log2(1 + player.replicanti.chance));
-    const binomialTicks = tickCount.toNumber() - batchTicks / Math.log2(1 + player.replicanti.chance);
+    const batchTicks = Math.floor(tickCount.toNumber() * Math.log2(1 + effectiveChance));
+    const binomialTicks = tickCount.toNumber() - batchTicks / Math.log2(1 + effectiveChance);
 
     Replicanti.amount = Replicanti.amount.times(DC.D2.pow(poissonDistribution(batchTicks)));
     for (let t = 0; t < Math.floor(binomialTicks); t++) {
-      const reproduced = binomialDistribution(Replicanti.amount, player.replicanti.chance);
+      // Effective Chance above 100% (Grid Infinity I) reproduces deterministically
+      const reproduced = effectiveChance >= 1
+        ? Replicanti.amount.times(effectiveChance)
+        : binomialDistribution(Replicanti.amount, effectiveChance);
       Replicanti.amount = Replicanti.amount.plus(reproduced);
     }
 
@@ -240,7 +246,9 @@ export function replicantiLoop(diff) {
     player.replicanti.timer += interval.times(leftover).toNumber();
   } else if (tickCount.eq(1)) {
     // Single tick: Take a single binomial sample to properly simulate replicanti growth with randomness
-    const reproduced = binomialDistribution(Replicanti.amount, player.replicanti.chance);
+    const reproduced = effectiveChance >= 1
+      ? Replicanti.amount.times(effectiveChance)
+      : binomialDistribution(Replicanti.amount, effectiveChance);
     Replicanti.amount = Replicanti.amount.plus(reproduced);
   }
 
@@ -343,12 +351,14 @@ export const ReplicantiUpgrade = {
     get costIncrease() { return 1e15; }
 
     get cap() {
-      // Chance never goes over 100%.
-      return 1;
+      // Stored Chance never goes over 100%; Grid Infinity I raises the
+      // effective cap to 1000% by multiplying the effective Chance by 10,
+      // so the cap is attainable with the normal 100% purchases.
+      return Metaverse.replicantiChanceMultiplier;
     }
 
     get isCapped() {
-      return this.nearestPercent(this.value) >= this.cap;
+      return this.nearestPercent(this.value) >= 1;
     }
 
     get autobuyerMilestone() {
@@ -361,7 +371,7 @@ export const ReplicantiUpgrade = {
       // N = log(IP * (1e15 - 1) / cost + 1) / log(1e15)
       let N = Currency.infinityPoints.value.times(this.costIncrease - 1)
         .dividedBy(this.cost).plus(1).log(this.costIncrease);
-      N = Math.round((Math.min(this.value + 0.01 * Math.floor(N), this.cap) - this.value) * 100);
+      N = Math.round((Math.min(this.value + 0.01 * Math.floor(N), 1) - this.value) * 100);
       if (N <= 0) return;
       const totalCost = this.cost.times(Decimal.pow(this.costIncrease, N).minus(1).dividedBy(this.costIncrease - 1));
       Currency.infinityPoints.subtract(totalCost);

@@ -242,6 +242,8 @@ window.player = {
     galaxyClusters: 0,
     galaxyClustersThisRun: 0,
     treePurchases: {},
+    // Real-time (ms) accumulated towards the next Grid Achievement regain.
+    achievementRegainTimer: 0,
     timeStudies: {
       allocation: [],
       canRespec: false,

@@ -80,7 +80,8 @@ export class EternityChallengeState extends GameMechanicState {
   }
 
   get maxCompletions() {
-    return Enslaved.isRunning && this.id === 1 ? 1000 : 5;
+    // Grid EC II/III raise the cap to 7, then 10
+    return Enslaved.isRunning && this.id === 1 ? 1000 : Metaverse.ecMaxCompletions;
   }
 
   get remainingCompletions() {
@@ -88,7 +89,7 @@ export class EternityChallengeState extends GameMechanicState {
   }
 
   get isFullyCompleted() {
-    return this.completions === this.maxCompletions;
+    return this.completions >= this.maxCompletions;
   }
 
   get maxValidCompletions() {

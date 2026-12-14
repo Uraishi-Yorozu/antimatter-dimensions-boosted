@@ -36,7 +36,8 @@ export class DimBoost {
         PelleRifts.recursion.milestones[0]
       ).powEffectsOf(InfinityUpgrade.dimboostMult.chargedEffect);
     if (GlyphAlteration.isAdded("effarig")) boost = boost.pow(getSecondaryGlyphEffect("effarigforgotten"));
-    return boost;
+    // Grid Antimatter I: Dimension Boosts are 10x stronger per Metaverse count
+    return boost.times(Metaverse.dimboostStrengthMultiplier);
   }
 
   static multiplierToNDTier(tier) {

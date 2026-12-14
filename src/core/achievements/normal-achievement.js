@@ -160,7 +160,33 @@ export const Achievements = {
     return GameCache.achievementPeriod.value;
   },
 
-  autoAchieveUpdate(diff) {
+  // Grid Achievement lane: regain Achievements in number order on its own
+  // timer, from before Reality is unlocked and regardless of the vanilla
+  // auto-achieve toggle. This accumulates real elapsed time (realDiff),
+  // not game time, so game speed, the x100 boost, Black Holes and EC12
+  // do not affect it; offline progress passes real-time chunks, so
+  // offline time counts at its real elapsed rate. It runs alongside the
+  // vanilla Achievement timer below rather than replacing it.
+  gridAchievementRegainUpdate(realDiff) {
+    let target = Metaverse.nextAchievementRegainTarget;
+    if (!target) {
+      // No eligible Achievement right now; do not bank time towards the
+      // next range (e.g. while waiting for the first Reality).
+      player.metaverse.achievementRegainTimer = 0;
+      return;
+    }
+    let timer = (player.metaverse.achievementRegainTimer ?? 0) + realDiff;
+    while (target && timer >= Metaverse.achievementRegainPeriodMs(target.id)) {
+      timer -= Metaverse.achievementRegainPeriodMs(target.id);
+      target.unlock(true);
+      player.reality.gainedAutoAchievements = true;
+      target = Metaverse.nextAchievementRegainTarget;
+    }
+    player.metaverse.achievementRegainTimer = target ? timer : 0;
+  },
+
+  autoAchieveUpdate(diff, realDiff = diff) {
+    this.gridAchievementRegainUpdate(realDiff);
     if (!PlayerProgress.realityUnlocked()) return;
     if (!player.reality.autoAchieve || RealityUpgrade(8).isLockingMechanics) {
       player.reality.achTimer = Math.clampMax(player.reality.achTimer + diff, this.period);

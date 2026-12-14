@@ -496,7 +496,7 @@ export const tabs = [
       },
       {
         key: "grid",
-        name: "Grid",
+        name: "Grid Upgrades",
         symbol: "\u25A6",
         component: "MetaverseGridTab",
         id: 1,

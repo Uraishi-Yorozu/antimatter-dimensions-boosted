@@ -6,7 +6,18 @@ export default {
       grid: 0,
       totalGrid: 0,
       branches: [],
+      page: 0,
+      branchesPerPage: 1,
     };
+  },
+  computed: {
+    totalPages() {
+      return Math.max(1, Math.ceil(this.branches.length / this.branchesPerPage));
+    },
+    visibleBranches() {
+      const start = this.page * this.branchesPerPage;
+      return this.branches.slice(start, start + this.branchesPerPage);
+    },
   },
   methods: {
     update() {
@@ -31,6 +42,12 @@ export default {
         };
       });
     },
+    changePage(delta) {
+      this.page = Math.min(this.totalPages - 1, Math.max(0, this.page + delta));
+    },
+    goToPage(index) {
+      this.page = Math.min(this.totalPages - 1, Math.max(0, index));
+    },
     purchaseNode(id) {
       Metaverse.purchaseNode(id);
       this.update();
@@ -48,16 +65,44 @@ export default {
 
 <template>
   <div class="l-metaverse-tab">
-    <h2>Grid</h2>
+    <h2>Grid Upgrades</h2>
     <div>
       You have {{ formatInt(grid) }} Grid ({{ formatInt(totalGrid) }} total earned).
     </div>
     <div>
       The permanent tree below is bought with Grid and cannot be respecced.
     </div>
+    <div class="l-metaverse-page-selectors">
+      <button
+        v-for="(branch, index) in branches"
+        :key="branch.key"
+        class="c-metaverse-page-button"
+        :class="{ 'c-metaverse-page-button--active': page === index }"
+        @click="goToPage(index)"
+      >
+        {{ branch.name }}
+      </button>
+    </div>
+    <div class="l-metaverse-pagination">
+      <button
+        class="c-metaverse-page-button"
+        :disabled="page === 0"
+        @click="changePage(-1)"
+      >
+        ◀ Previous
+      </button>
+      <span>Page {{ formatInt(page + 1) }} / {{ formatInt(totalPages) }}</span>
+      <button
+        class="c-metaverse-page-button"
+        :disabled="page >= totalPages - 1"
+        @click="changePage(1)"
+      >
+        Next ▶
+      </button>
+    </div>
     <div class="l-metaverse-branches">
       <div
-        v-for="branch in branches"
+        v-for="branch in visibleBranches"
         :key="branch.key"
         class="c-metaverse-branch"
       >
@@ -102,6 +147,23 @@ export default {
         </div>
       </div>
     </div>
+    <div class="l-metaverse-pagination">
+      <button
+        class="c-metaverse-page-button"
+        :disabled="page === 0"
+        @click="changePage(-1)"
+      >
+        ◀ Previous
+      </button>
+      <span>Page {{ formatInt(page + 1) }} / {{ formatInt(totalPages) }}</span>
+      <button
+        class="c-metaverse-page-button"
+        :disabled="page >= totalPages - 1"
+        @click="changePage(1)"
+      >
+        Next ▶
+      </button>
+    </div>
   </div>
 </template>
 
@@ -120,6 +182,42 @@ export default {
 .l-metaverse-tab h2,
 .l-metaverse-tab h3 {
   color: var(--color-metaverse--accent);
+}
+
+.l-metaverse-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+}
+
+.l-metaverse-page-selectors {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.c-metaverse-page-button--active {
+  background: var(--color-metaverse--base);
+  color: var(--color-metaverse--light);
+}
+
+.c-metaverse-page-button {
+  padding: 0.4rem 1rem;
+  font-family: Typewriter;
+  background: var(--color-metaverse--panel);
+  color: var(--color-metaverse--accent);
+  border: 0.1rem solid var(--color-metaverse--accent);
+  border-radius: var(--var-border-radius, 0.5rem);
+  cursor: pointer;
+}
+
+.c-metaverse-page-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
 .l-metaverse-branches {

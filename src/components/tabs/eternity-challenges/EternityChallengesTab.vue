@@ -64,7 +64,9 @@ export default {
         // ((game speed)^0.1 at x1 game speed or above, see gameLoop() in game.js), so convert the
         // remaining corrected time back to real time at the current game speed for display.
         const autoECGameSpeed = getGameSpeedupFactor();
-        const autoECSpeedFactor = autoECGameSpeed >= 1 ? Math.pow(autoECGameSpeed, 0.1) : 1;
+        const autoECSpeedFactor = autoECGameSpeed >= 1
+          ? Math.pow(autoECGameSpeed, Metaverse.autoECGameSpeedExponent)
+          : 1;
         this.untilNextEC.setFrom(untilNextEC / autoECSpeedFactor);
         this.untilAllEC.setFrom((untilNextEC + (autoECInterval * (remainingCompletions - 1))) /
           autoECSpeedFactor);

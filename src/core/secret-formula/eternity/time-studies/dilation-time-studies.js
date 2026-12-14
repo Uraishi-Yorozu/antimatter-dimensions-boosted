@@ -13,7 +13,7 @@ export const dilationTimeStudies = [
       }
       const tsRequirement = [231, 232, 233, 234].some(id => TimeStudy(id).isBought);
       if (Perk.bypassECDilation.canBeApplied) return tsRequirement;
-      const ecRequirement = EternityChallenge(11).isFullyCompleted && EternityChallenge(12).isFullyCompleted;
+      const ecRequirement = EternityChallenge(11).completions >= 5 && EternityChallenge(12).completions >= 5;
       return tsRequirement && ecRequirement && ttRequirement;
     }
   },

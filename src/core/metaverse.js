@@ -140,8 +140,9 @@ export const Metaverse = {
     {
       id: "eternityDilation-ec2", branch: "eternityDilation", lane: 2, position: 2, cost: 20,
       name: "Eternity Challenge II",
-      description: "Max EC completions is now 7, but EC11 and EC12 rewards are weakened " +
-        "beyond 5 completions. Keeps the TTF, EC2R, EC1R, EC3R and PEC2 Perks.",
+      description: "Max EC completions is now 7, but completions beyond 5 count at " +
+        "10% for the EC6 reward and 40% for the EC11 and EC12 rewards. " +
+        "Keeps the TTF, EC2R, EC1R, EC3R and PEC2 Perks.",
       perks: [105, 55, 54, 56, 61],
     },
     {

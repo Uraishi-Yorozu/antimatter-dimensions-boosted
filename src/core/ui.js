@@ -57,6 +57,9 @@ Vue.mixin({
     formatInt(value) {
       return formatInt(value);
     },
+    formatFloat(value, digits) {
+      return formatFloat(value, digits);
+    },
     formatPercents(value, places) {
       return formatPercents(value, places);
     },

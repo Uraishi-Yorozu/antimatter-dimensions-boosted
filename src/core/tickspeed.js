@@ -17,7 +17,7 @@ export function effectiveBaseGalaxies() {
   let freeGalaxies = player.dilation.totalTachyonGalaxies;
   freeGalaxies *= 1 + Math.max(0, Replicanti.amount.log10() / 1e6) * AlchemyResource.alternation.effectValue;
   // Boosted mod: each Galaxy Group makes Antimatter Galaxies and the
-  // Group/Cluster effective-Galaxy bonus 1% stronger (Replicanti Galaxies
+  // Group effective-Galaxy bonus 1% stronger (Replicanti Galaxies
   // are unaffected).
   return Math.max(Metaverse.effectiveAntimatterGalaxies + replicantiGalaxies + freeGalaxies +
     Metaverse.effectiveGalaxyBonus, 0);

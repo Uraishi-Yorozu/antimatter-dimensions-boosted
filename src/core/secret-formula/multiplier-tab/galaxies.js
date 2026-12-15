@@ -57,10 +57,9 @@ export const galaxies = {
     icon: MultiplierTabIcons.SPECIFIC_GLYPH("dilation"),
   },
   metaverse: {
-    name: "Galaxy Groups and Clusters",
-    displayOverride: () => `+${formatFloat(Metaverse.effectiveGalaxyBonus, 2)} effective Galaxies ` +
-      `(Groups +${formatFloat(Metaverse.groupEffectiveGalaxyBonus, 2)}, ` +
-      `Clusters +${formatFloat(Metaverse.clusterEffectiveGalaxyBonus, 2)})`,
+    name: "Galaxy Groups",
+    displayOverride: () =>
+      `+${formatFloat(Metaverse.effectiveGalaxyBonus, 2)} effective Galaxies`,
     multValue: () => Decimal.pow10(Metaverse.effectiveGalaxyBonus),
     isActive: () => Metaverse.effectiveGalaxyBonus > 0,
     icon: MultiplierTabIcons.GALAXY,

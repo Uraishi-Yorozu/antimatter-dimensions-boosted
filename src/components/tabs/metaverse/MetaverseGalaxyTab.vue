@@ -6,17 +6,11 @@ export default {
       galaxies: 0,
       galaxyGroups: 0,
       distantGalaxyGroups: 0,
-      galaxyClusters: 0,
-      galaxyClustersThisRun: 0,
-      groupEffectiveGalaxyBonus: 0,
-      clusterEffectiveGalaxyBonus: 0,
       effectiveGalaxyBonus: 0,
       antimatterGalaxyStrengthBonus: 0,
       nextGalaxyGroupAt: 0,
       nextGalaxyGroupIsDistant: false,
       canClaimGalaxyGroup: false,
-      groupsPerCluster: 0,
-      clusterEffectCap: 0,
     };
   },
   methods: {
@@ -24,17 +18,11 @@ export default {
       this.galaxies = Metaverse.galaxies;
       this.galaxyGroups = Metaverse.galaxyGroups;
       this.distantGalaxyGroups = Metaverse.distantGalaxyGroups;
-      this.galaxyClusters = Metaverse.galaxyClusters;
-      this.galaxyClustersThisRun = Metaverse.galaxyClustersThisRun;
-      this.groupEffectiveGalaxyBonus = Metaverse.groupEffectiveGalaxyBonus;
-      this.clusterEffectiveGalaxyBonus = Metaverse.clusterEffectiveGalaxyBonus;
       this.effectiveGalaxyBonus = Metaverse.effectiveGalaxyBonus;
       this.antimatterGalaxyStrengthBonus = Metaverse.antimatterGalaxyStrengthMultiplier - 1;
       this.nextGalaxyGroupAt = Metaverse.nextGalaxyGroupAt;
       this.nextGalaxyGroupIsDistant = Metaverse.nextGalaxyGroupIsDistant;
       this.canClaimGalaxyGroup = Metaverse.canClaimGalaxyGroup;
-      this.groupsPerCluster = Metaverse.groupsPerCluster;
-      this.clusterEffectCap = Metaverse.clusterEffectCap;
     },
     claimGalaxyGroup() {
       Metaverse.claimGalaxyGroup();
@@ -48,12 +36,10 @@ export default {
   <div class="l-metaverse-tab">
     <h2>Galaxy Groups</h2>
     <div>
-      You have {{ formatInt(galaxies) }} Antimatter Galaxies,
-      {{ quantifyInt("Galaxy Group", galaxyGroups) }}
-      <span v-if="distantGalaxyGroups">
+      You have {{ formatInt(galaxies) }} Antimatter Galaxies and
+      {{ quantifyInt("Galaxy Group", galaxyGroups) }}<span v-if="distantGalaxyGroups">
         (including {{ quantifyInt("Distant Galaxy Group", distantGalaxyGroups) }})
-      </span>
-      and {{ quantifyInt("Galaxy Cluster", galaxyClusters) }}.
+      </span>.
     </div>
     <br>
     <button
@@ -69,18 +55,12 @@ export default {
     <div>
       Each Galaxy Group counts as +1 effective Galaxy for tickspeed;
       Distant Galaxy Groups count as an additional +4.
-      A Galaxy Cluster forms every {{ formatInt(groupsPerCluster) }} Groups,
-      persists across Metaverse resets, and counts as +2 effective Galaxies,
-      up to {{ formatInt(clusterEffectCap) }} Clusters.
-      Galaxy Groups currently grant +{{ formatFloat(groupEffectiveGalaxyBonus, 2) }} effective Galaxies
-      and Galaxy Clusters grant +{{ formatFloat(clusterEffectiveGalaxyBonus, 2) }},
-      for +{{ formatFloat(effectiveGalaxyBonus, 2) }} total.
+      Galaxy Groups currently grant
+      +{{ formatFloat(effectiveGalaxyBonus, 2) }} effective Galaxies.
       Antimatter Galaxies are {{ formatPercents(antimatterGalaxyStrengthBonus) }} stronger
       based on your Galaxy Groups (Replicanti Galaxies are not affected).
-      The Group/Cluster bonus above includes the same strengthening.
-      You have formed {{ quantifyInt("Galaxy Cluster", galaxyClustersThisRun) }}
-      in this Metaverse run.
-      (Galaxy Groups reset on a Metaverse reset; Galaxy Clusters persist.)
+      The bonus above includes the same strengthening.
+      (Galaxy Groups reset on a Metaverse reset.)
     </div>
   </div>
 </template>

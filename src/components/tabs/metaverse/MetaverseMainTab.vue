@@ -9,7 +9,6 @@ export default {
       pendingGridGain: 0,
       maxPrePelleAntimatter: new Decimal(0),
       galaxyGroups: 0,
-      galaxyClusters: 0,
     };
   },
   methods: {
@@ -20,7 +19,6 @@ export default {
       this.pendingGridGain = Metaverse.pendingGridGain;
       this.maxPrePelleAntimatter.copyFrom(Metaverse.maxPrePelleAntimatter);
       this.galaxyGroups = Metaverse.galaxyGroups;
-      this.galaxyClusters = Metaverse.galaxyClusters;
     },
   },
 };
@@ -45,8 +43,7 @@ export default {
     </div>
     <br>
     <div>
-      You have {{ quantifyInt("Galaxy Group", galaxyGroups) }} and
-      {{ quantifyInt("Galaxy Cluster", galaxyClusters) }}.
+      You have {{ quantifyInt("Galaxy Group", galaxyGroups) }}.
       See the Galaxy Groups page to claim more.
     </div>
   </div>

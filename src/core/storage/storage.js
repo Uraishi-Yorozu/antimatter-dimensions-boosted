@@ -461,6 +461,8 @@ export const GameStorage = {
       player = migrations.patchPostReality(player);
     }
 
+    Metaverse.zeroGalaxyClusters(player.metaverse);
+
     this.saves[this.currentSlot] = player;
     this.lastUpdateOnLoad = player.lastUpdate;
 

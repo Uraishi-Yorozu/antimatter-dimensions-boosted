@@ -374,6 +374,25 @@ export const Metaverse = {
     return this.state.count;
   },
 
+  // Metaverse-count rewards (decided 2026-12-16): each Metaverse entry
+  // permanently doubles Reality Machine gain, grants one extra Perk Point
+  // per Reality, and adds one Glyph level. At count n these are x2^n RM
+  // gain (applied in MachineHandler.realityMachineMultiplier, so uncapped
+  // RM and the iM cap derived from it include it), +n Perk Points per
+  // Reality (giveRealityRewards in reality.js), and +n Glyph levels
+  // (added after the instability softcaps in getGlyphLevelInputs).
+  get realityMachineMultiplier() {
+    return Math.pow(2, this.count);
+  },
+
+  get perkPointsPerReality() {
+    return this.count;
+  },
+
+  get glyphLevelBonus() {
+    return this.count;
+  },
+
   get grid() {
     return this.state.grid;
   },

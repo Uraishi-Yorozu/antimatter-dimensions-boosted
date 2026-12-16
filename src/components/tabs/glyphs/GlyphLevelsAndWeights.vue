@@ -14,6 +14,7 @@ export default {
       penaltyVisible: false,
       rowVisible: false,
       achievementVisible: false,
+      metaverseVisible: false,
       showAutoAdjustWeights: false,
       isAutoAdjustWeightsOn: false,
       factors: getGlyphLevelInputs(),
@@ -70,6 +71,7 @@ export default {
       if (this.penaltyVisible) rows.push("instability");
       if (this.rowVisible) rows.push("upgrade rows");
       if (this.achievementVisible) rows.push("achievements");
+      if (this.metaverseVisible) rows.push("metaverse");
       rows.push("level");
       rows.push("info");
       rows.push("info2");
@@ -121,6 +123,7 @@ export default {
       this.perkShopVisible = glyphFactors.perkShop !== 1;
       this.rowVisible = glyphFactors.rowFactor > 0;
       this.achievementVisible = glyphFactors.achievementFactor > 0;
+      this.metaverseVisible = glyphFactors.metaverseFactor > 0;
       if (glyphFactors.scalePenalty !== 1) {
         this.penaltyVisible = true;
         this.lastInstability = Date.now();
@@ -465,6 +468,26 @@ function roundPreservingSum(data) {
         class="l-glyph-levels-and-weights__factor-val"
       >
         {{ formatInt(factors.achievementFactor) }}
+      </div>
+    </template>
+    <template v-if="metaverseVisible">
+      <div
+        :style="rowStyle('metaverse')"
+        class="l-glyph-levels-and-weights__factor"
+      >
+        Metaverse
+      </div>
+      <div
+        :style="rowStyle('metaverse')"
+        class="l-glyph-levels-and-weights__operator"
+      >
+        +
+      </div>
+      <div
+        :style="rowStyle('metaverse')"
+        class="l-glyph-levels-and-weights__factor-val"
+      >
+        {{ formatInt(factors.metaverseFactor) }}
       </div>
     </template>
     <div

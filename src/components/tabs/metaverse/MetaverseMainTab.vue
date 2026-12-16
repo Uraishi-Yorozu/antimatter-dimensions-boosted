@@ -9,6 +9,9 @@ export default {
       pendingGridGain: 0,
       maxPrePelleAntimatter: new Decimal(0),
       galaxyGroups: 0,
+      realityMachineMultiplier: 1,
+      perkPointsPerReality: 0,
+      glyphLevelBonus: 0,
     };
   },
   methods: {
@@ -19,6 +22,9 @@ export default {
       this.pendingGridGain = Metaverse.pendingGridGain;
       this.maxPrePelleAntimatter.copyFrom(Metaverse.maxPrePelleAntimatter);
       this.galaxyGroups = Metaverse.galaxyGroups;
+      this.realityMachineMultiplier = Metaverse.realityMachineMultiplier;
+      this.perkPointsPerReality = Metaverse.perkPointsPerReality;
+      this.glyphLevelBonus = Metaverse.glyphLevelBonus;
     },
   },
 };
@@ -45,6 +51,21 @@ export default {
     <div>
       You have {{ quantifyInt("Galaxy Group", galaxyGroups) }}.
       See the Galaxy Groups page to claim more.
+    </div>
+    <br>
+    <h3>Metaverse Rewards</h3>
+    <div>
+      Based on your Metaverse count of {{ formatInt(count) }}:
+    </div>
+    <div>
+      Reality Machine gain {{ formatX(realityMachineMultiplier) }}
+      (x2 per Metaverse entry)
+    </div>
+    <div>
+      +{{ formatInt(perkPointsPerReality) }} Perk Points per Reality
+    </div>
+    <div>
+      +{{ formatInt(glyphLevelBonus) }} Glyph levels
     </div>
   </div>
 </template>

@@ -340,7 +340,10 @@ export function getGlyphLevelInputs() {
   scaledLevel = instabilitySoftcap(scaledLevel, staticFactors.hyperInstability, 400);
 
   const scalePenalty = scaledLevel > 0 ? baseLevel / scaledLevel : 1;
-  const incAfterInstability = staticFactors.realityUpgrades + staticFactors.achievements;
+  // Metaverse-count reward: +n Glyph levels, added after the instability
+  // softcaps like the Reality Upgrade row and Achievement bonuses.
+  const incAfterInstability = staticFactors.realityUpgrades + staticFactors.achievements +
+    Metaverse.glyphLevelBonus;
   baseLevel += incAfterInstability;
   scaledLevel += incAfterInstability;
   return {
@@ -352,6 +355,7 @@ export function getGlyphLevelInputs() {
     scalePenalty,
     rowFactor: staticFactors.realityUpgrades,
     achievementFactor: staticFactors.achievements,
+    metaverseFactor: Metaverse.glyphLevelBonus,
     shardFactor,
     singularityEffect,
     rawLevel: baseLevel,

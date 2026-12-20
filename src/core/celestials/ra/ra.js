@@ -123,7 +123,7 @@ class RaPetState extends GameMechanicState {
 
   get memoryChunksPerSecond() {
     if (!this.canGetMemoryChunks) return 0;
-    let res = this.rawMemoryChunksPerSecond * this.chunkUpgradeCurrentMult *
+    let res = this.rawMemoryChunksPerSecond * this.chunkUpgradeCurrentMult * Ra.boostedMemoryFactor *
       Effects.product(Ra.unlocks.continuousTTBoost.effects.memoryChunks, GlyphSacrifice.reality);
     if (this.hasRemembrance) res *= Ra.remembrance.multiplier;
     else if (Ra.petWithRemembrance) res *= Ra.remembrance.nerf;
@@ -252,8 +252,17 @@ export const Ra = {
     if (!this.isUnlocked) return;
     for (const pet of Ra.pets.all) pet.tick(realDiff, generateChunks);
   },
+  // "Antimatter Dimensions boosted" mod: the optional x100 game speed toggle also speeds up Ra's
+  // memory production. Its square root (x10 while the toggle is on, x1 while off) multiplies both
+  // memory chunk gain (memoryChunksPerSecond) and memory gain per chunk (productionPerMemoryChunk),
+  // so combined memory throughput is x100 while on. Not applied in Eternity Challenge 12, matching
+  // getGameSpeedupFactor(), where the boost does not apply.
+  get boostedMemoryFactor() {
+    return player.boostedSpeed && !EternityChallenge(12).isRunning ? Math.sqrt(100) : 1;
+  },
   get productionPerMemoryChunk() {
-    let res = Effects.product(Ra.unlocks.continuousTTBoost.effects.memories, Achievement(168));
+    let res = Ra.boostedMemoryFactor *
+      Effects.product(Ra.unlocks.continuousTTBoost.effects.memories, Achievement(168));
     for (const pet of Ra.pets.all) {
       if (pet.isUnlocked) res *= pet.memoryProductionMultiplier;
     }

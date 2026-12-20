@@ -261,24 +261,14 @@ export const Ra = {
     return player.boostedSpeed && !EternityChallenge(12).isRunning ? Math.sqrt(100) : 1;
   },
   get productionPerMemoryChunk() {
-    let res = Ra.boostedMemoryFactor *
+    // Metaverse-count reward: x1.5 per Metaverse entry, Memory gain only
+    // (Memory Chunk gain is unaffected); stacks with boostedMemoryFactor.
+    let res = Ra.boostedMemoryFactor * Metaverse.raMemoryMultiplier *
       Effects.product(Ra.unlocks.continuousTTBoost.effects.memories, Achievement(168));
     for (const pet of Ra.pets.all) {
       if (pet.isUnlocked) res *= pet.memoryProductionMultiplier;
     }
     return res;
-  },
-  get memoryBoostResources() {
-    const boostList = [];
-    for (const pet of Ra.pets.all) {
-      if (pet.memoryProductionMultiplier !== 1) boostList.push(pet.memoryGain);
-    }
-    if (Achievement(168).isUnlocked) boostList.push("Achievement 168");
-    if (Ra.unlocks.continuousTTBoost.canBeApplied) boostList.push("current TT");
-
-    if (boostList.length === 1) return `${boostList[0]}`;
-    if (boostList.length === 2) return `${boostList[0]} and ${boostList[1]}`;
-    return `${boostList.slice(0, -1).join(", ")}, and ${boostList[boostList.length - 1]}`;
   },
   // This is the exp required ON "level" in order to reach "level + 1"
   requiredMemoriesForLevel(level) {

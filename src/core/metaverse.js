@@ -60,25 +60,19 @@ export const Metaverse = {
     {
       id: "antimatterInfinity-achievement1", branch: "antimatterInfinity", lane: 2, position: 1, cost: 3,
       name: "Achievement I",
-      description: "Regain one Achievement per 1 hour of real time, up to Achievement 138; " +
-        "after your first Reality, per 1 day up to Achievement 178. " +
-        "These times are divided by (Realities + 1)^0.2. Keeps the ACH1 Perk.",
+      description: "Regain one Achievement per 1 day of real time. Keeps the ACH1 Perk.",
       perks: [201],
     },
     {
       id: "antimatterInfinity-achievement2", branch: "antimatterInfinity", lane: 2, position: 2, cost: 7,
       name: "Achievement II",
-      description: "Regain one Achievement per 20 minutes of real time, up to Achievement 138; " +
-        "after your first Reality, per 6 hours up to Achievement 178. " +
-        "These times are divided by (Realities + 1)^0.35. Keeps the ACH2 and ACH3 Perks.",
+      description: "Regain one Achievement per 6 hours of real time. Keeps the ACH2 and ACH3 Perks.",
       perks: [202, 203],
     },
     {
       id: "antimatterInfinity-achievement3", branch: "antimatterInfinity", lane: 2, position: 3, cost: 10,
       name: "Achievement III",
-      description: "Regain one Achievement per 6 minutes of real time, up to Achievement 138; " +
-        "after your first Reality, per 1.5 hours up to Achievement 178. " +
-        "These times are divided by (Realities + 1)^0.5. Keeps the ACH1, ACH4 and ACHNR Perks.",
+      description: "Regain one Achievement per 1 hour of real time. Keeps the ACH1, ACH4 and ACHNR Perks.",
       perks: [201, 204, 205],
     },
     {
@@ -287,23 +281,19 @@ export const Metaverse = {
     return 0;
   },
 
-  // Achievement regain from the Achievement lane (rewritten by 瑞規
-  // 2026-12-14, explicitly on a real-time basis): the highest purchased
-  // tier sets the period. Achievements up to 138 are regained every
-  // 3600 / 1200 / 360 seconds; after the first Reality, Achievements up
-  // to 178 use 86400 / 21600 / 5400 seconds. The period is divided by
-  // (Realities + 1) ^ (0.2 / 0.35 / 0.5). Accumulation uses real elapsed
-  // time (see Achievements.autoAchieveUpdate), so game speed, the boosted-speed
-  // boost, Black Holes and EC12 do not affect it; offline time counts at
-  // its real elapsed rate, matching the Auto-EC accumulator convention.
-  achievementRegainPeriodMs(achievementId) {
+  // Achievement regain from the Achievement lane (simplified by 瑞規
+  // 2026-12-21, explicitly on a real-time basis): the highest purchased
+  // tier sets a single period — 1 day / 6 hours / 1 hour — which applies
+  // both up to Achievement 138 and, after the first Reality, up to
+  // Achievement 178, with no Reality-count scaling. Accumulation uses
+  // real elapsed time (see Achievements.autoAchieveUpdate), so game
+  // speed, the boosted-speed boost, Black Holes and EC12 do not affect
+  // it; offline time counts at its real elapsed rate, matching the
+  // Auto-EC accumulator convention.
+  achievementRegainPeriodMs() {
     const tier = this.achievementRegainTier;
     if (tier === 0) return Infinity;
-    const baseSeconds = achievementId <= 138
-      ? [0, 3600, 1200, 360][tier]
-      : [0, 86400, 21600, 5400][tier];
-    const exponent = [0, 0.2, 0.35, 0.5][tier];
-    return baseSeconds * 1000 / Math.pow(Currency.realities.value + 1, exponent);
+    return [0, 86400, 21600, 3600][tier] * 1000;
   },
 
   // Next Achievement the lane will regain, in number order. Before the

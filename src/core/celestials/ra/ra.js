@@ -270,6 +270,25 @@ export const Ra = {
     }
     return res;
   },
+  // Comma-separated list of the sources currently boosting productionPerMemoryChunk, for the Ra tab
+  // sentence "This is being increased due to ...". Vanilla sources are the pet memory multipliers
+  // (e.g. "current RM"), Achievement 168, and the continuous TT boost; the mod's own factors
+  // (Game Speed x100 toggle and the Metaverse-count Ra Memory reward) are listed together as
+  // "mod booster". Returns an empty string when nothing is boosting, so the sentence is hidden.
+  get memoryBoostResources() {
+    const boostList = [];
+    for (const pet of Ra.pets.all) {
+      if (pet.memoryProductionMultiplier !== 1) boostList.push(pet.memoryGain);
+    }
+    if (Achievement(168).isUnlocked) boostList.push("Achievement 168");
+    if (Ra.unlocks.continuousTTBoost.canBeApplied) boostList.push("current TT");
+    if (Ra.boostedMemoryFactor > 1 || Metaverse.raMemoryMultiplier > 1) boostList.push("mod booster");
+
+    if (boostList.length === 0) return "";
+    if (boostList.length === 1) return `${boostList[0]}`;
+    if (boostList.length === 2) return `${boostList[0]} and ${boostList[1]}`;
+    return `${boostList.slice(0, -1).join(", ")}, and ${boostList[boostList.length - 1]}`;
+  },
   // This is the exp required ON "level" in order to reach "level + 1"
   requiredMemoriesForLevel(level) {
     if (level >= Ra.levelCap) return Infinity;

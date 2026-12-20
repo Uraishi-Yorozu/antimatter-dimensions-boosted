@@ -176,8 +176,8 @@ export const Achievements = {
       return;
     }
     let timer = (player.metaverse.achievementRegainTimer ?? 0) + realDiff;
-    while (target && timer >= Metaverse.achievementRegainPeriodMs(target.id)) {
-      timer -= Metaverse.achievementRegainPeriodMs(target.id);
+    while (target && timer >= Metaverse.achievementRegainPeriodMs()) {
+      timer -= Metaverse.achievementRegainPeriodMs();
       target.unlock(true);
       player.reality.gainedAutoAchievements = true;
       target = Metaverse.nextAchievementRegainTarget;

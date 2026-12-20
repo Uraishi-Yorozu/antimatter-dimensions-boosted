@@ -23,6 +23,7 @@ export default {
       remembranceNerf: 1,
       petWithRemembrance: "",
       isRunning: false,
+      memoryBoosts: "",
     };
   },
   computed: {
@@ -93,6 +94,7 @@ export default {
       this.remembranceNerf = Ra.remembrance.nerf;
       this.petWithRemembrance = Ra.petWithRemembrance;
       this.isRunning = Ra.isRunning;
+      this.memoryBoosts = Ra.memoryBoostResources;
     },
     startRun() {
       if (this.isDoomed) return;
@@ -114,6 +116,10 @@ export default {
           which has been increased to {{ quantify("Memory", memoriesPerChunk, 2, 3) }} per second</span>.
         <br>
         Storing real time prevents Memory Chunk generation, but Memories will still be gained normally.
+        <span v-if="memoriesPerChunk > 1 && memoryBoosts">
+          <br>
+          This is being increased due to {{ memoryBoosts }}.
+        </span>
       </div>
       <div v-else>
         All Memories have been returned.

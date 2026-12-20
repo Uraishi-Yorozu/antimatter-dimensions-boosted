@@ -12,6 +12,7 @@ export default {
       realityMachineMultiplier: 1,
       perkPointsPerReality: 0,
       glyphLevelBonus: 0,
+      raMemoryMultiplier: 1,
     };
   },
   methods: {
@@ -25,6 +26,7 @@ export default {
       this.realityMachineMultiplier = Metaverse.realityMachineMultiplier;
       this.perkPointsPerReality = Metaverse.perkPointsPerReality;
       this.glyphLevelBonus = Metaverse.glyphLevelBonus;
+      this.raMemoryMultiplier = Metaverse.raMemoryMultiplier;
     },
   },
 };
@@ -66,6 +68,10 @@ export default {
     </div>
     <div>
       +{{ formatInt(glyphLevelBonus) }} Glyph levels
+    </div>
+    <div>
+      Ra Memory gain {{ formatX(raMemoryMultiplier, 2, 2) }}
+      (x1.5 per Metaverse entry)
     </div>
   </div>
 </template>

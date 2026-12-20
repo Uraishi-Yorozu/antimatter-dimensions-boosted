@@ -163,7 +163,7 @@ export const Achievements = {
   // Grid Achievement lane: regain Achievements in number order on its own
   // timer, from before Reality is unlocked and regardless of the vanilla
   // auto-achieve toggle. This accumulates real elapsed time (realDiff),
-  // not game time, so game speed, the x100 boost, Black Holes and EC12
+  // not game time, so game speed, the boosted-speed toggle, Black Holes and EC12
   // do not affect it; offline progress passes real-time chunks, so
   // offline time counts at its real elapsed rate. It runs alongside the
   // vanilla Achievement timer below rather than replacing it.

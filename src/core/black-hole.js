@@ -494,10 +494,11 @@ export const BlackHoles = {
     const speedups = [speedupWithoutBlackHole];
     effectsToConsider.push(GAME_SPEED_EFFECT.BLACK_HOLE);
     // "Antimatter Dimensions boosted" mod: the entries pushed below are ratios against speedupWithoutBlackHole,
-    // which already includes the x100 boost, so the boost would cancel out in the ratio. Re-apply it so offline
-    // black hole time also gets the full x100. (Not applied while Eternity Challenge 12 is running, as
-    // getGameSpeedupFactor returns a fixed speed there and the boost does not apply.)
-    const boostedOfflineFactor = player.boostedSpeed && !EternityChallenge(12).isRunning ? 100 : 1;
+    // which already includes the boost, so the boost would cancel out in the ratio. Re-apply it so offline
+    // black hole time also gets the full multiplier (src/core/boosted-speed.js). (Not applied while
+    // Eternity Challenge 12 is running, as getGameSpeedupFactor returns a fixed speed there and the
+    // boost does not apply.)
+    const boostedOfflineFactor = BoostedSpeed.activeFactor;
     // Crucial thing: this works even if the black holes are paused, it's just that the speedups will be 1.
     for (const blackHole of this.list) {
       if (!blackHole.isUnlocked) break;

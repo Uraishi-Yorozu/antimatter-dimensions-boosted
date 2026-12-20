@@ -293,7 +293,7 @@ export const Metaverse = {
   // 3600 / 1200 / 360 seconds; after the first Reality, Achievements up
   // to 178 use 86400 / 21600 / 5400 seconds. The period is divided by
   // (Realities + 1) ^ (0.2 / 0.35 / 0.5). Accumulation uses real elapsed
-  // time (see Achievements.autoAchieveUpdate), so game speed, the x100
+  // time (see Achievements.autoAchieveUpdate), so game speed, the boosted-speed
   // boost, Black Holes and EC12 do not affect it; offline time counts at
   // its real elapsed rate, matching the Auto-EC accumulator convention.
   achievementRegainPeriodMs(achievementId) {

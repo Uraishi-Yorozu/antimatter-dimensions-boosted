@@ -218,7 +218,8 @@ window.player = {
   },
   lastUpdate: new Date().getTime(),
   backupTimer: 0,
-  // "Antimatter Dimensions boosted" mod: when true, game speed is multiplied by 100 (see getGameSpeedupFactor)
+  // "Antimatter Dimensions boosted" mod: when true, game speed is multiplied by BoostedSpeed.multiplier
+  // (src/core/boosted-speed.js; see getGameSpeedupFactor)
   boostedSpeed: false,
   // "Antimatter Dimensions boosted" mod: per-type Max All toggles; while a toggle is true, the game loop
   // repeatedly applies that dimension type's Max All action (see gameLoop in game.js)

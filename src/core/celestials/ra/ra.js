@@ -252,13 +252,14 @@ export const Ra = {
     if (!this.isUnlocked) return;
     for (const pet of Ra.pets.all) pet.tick(realDiff, generateChunks);
   },
-  // "Antimatter Dimensions boosted" mod: the optional x100 game speed toggle also speeds up Ra's
-  // memory production. Its square root (x10 while the toggle is on, x1 while off) multiplies both
-  // memory chunk gain (memoryChunksPerSecond) and memory gain per chunk (productionPerMemoryChunk),
-  // so combined memory throughput is x100 while on. Not applied in Eternity Challenge 12, matching
-  // getGameSpeedupFactor(), where the boost does not apply.
+  // "Antimatter Dimensions boosted" mod: the optional boosted game speed toggle also speeds up
+  // Ra's memory production. The square root of its multiplier (defined in
+  // src/core/boosted-speed.js; x10 at the current x100, x1 while off) multiplies both memory chunk
+  // gain (memoryChunksPerSecond) and memory gain per chunk (productionPerMemoryChunk), so combined
+  // memory throughput scales by the full multiplier while on. Not applied in Eternity Challenge 12,
+  // matching getGameSpeedupFactor(), where the boost does not apply.
   get boostedMemoryFactor() {
-    return player.boostedSpeed && !EternityChallenge(12).isRunning ? Math.sqrt(100) : 1;
+    return Math.sqrt(BoostedSpeed.activeFactor);
   },
   get productionPerMemoryChunk() {
     // Metaverse-count reward: x1.5 per Metaverse entry, Memory gain only
@@ -273,7 +274,7 @@ export const Ra = {
   // Comma-separated list of the sources currently boosting productionPerMemoryChunk, for the Ra tab
   // sentence "This is being increased due to ...". Vanilla sources are the pet memory multipliers
   // (e.g. "current RM"), Achievement 168, and the continuous TT boost; the mod's own factors
-  // (Game Speed x100 toggle and the Metaverse-count Ra Memory reward) are listed together as
+  // (the boosted game speed toggle and the Metaverse-count Ra Memory reward) are listed together as
   // "mod booster". Returns an empty string when nothing is boosting, so the sentence is hidden.
   get memoryBoostResources() {
     const boostList = [];

@@ -372,12 +372,11 @@ export function getGameSpeedupFactor(effectsToConsider, blackHolesActiveOverride
 
   factor *= PelleUpgrade.timeSpeedMult.effectValue.toNumber();
 
-  // "Antimatter Dimensions boosted" mod: optional flat x100 game speed, toggled by the header boost
-  // button. Applied here so it stacks multiplicatively with every other game speed effect above.
-  // (Not applied while Eternity Challenge 12 is running, as that challenge returns a fixed speed earlier.)
-  if (player.boostedSpeed) {
-    factor *= 100;
-  }
+  // "Antimatter Dimensions boosted" mod: optional flat boosted game speed, toggled by the header
+  // boost button; the multiplier is defined in src/core/boosted-speed.js. Applied here so it stacks
+  // multiplicatively with every other game speed effect above. (Not applied while Eternity
+  // Challenge 12 is running, as that challenge returns a fixed speed earlier.)
+  factor *= BoostedSpeed.factor;
 
   // 1e-300 is now possible with max inverted BH, going below it would be possible with
   // an effarig glyph.
@@ -958,10 +957,11 @@ export function simulateTime(seconds, real, fast) {
   let totalGameTime;
 
   // "Antimatter Dimensions boosted" mod: the offline-only IP/EP gains below are calculated from real elapsed
-  // time outside of gameLoop(), so the x100 boost does not reach them through getGameSpeedupFactor(). Apply
-  // the same x100 to their time inputs while the boost is on. (Not applied while Eternity Challenge 12 is
-  // running, matching getGameSpeedupFactor(), which returns a fixed speed there.)
-  const boostedOfflineFactor = player.boostedSpeed && !EternityChallenge(12).isRunning ? 100 : 1;
+  // time outside of gameLoop(), so the boost does not reach them through getGameSpeedupFactor(). Apply
+  // the same multiplier (src/core/boosted-speed.js) to their time inputs while the boost is on.
+  // (Not applied while Eternity Challenge 12 is running, matching getGameSpeedupFactor(), which
+  // returns a fixed speed there.)
+  const boostedOfflineFactor = BoostedSpeed.activeFactor;
 
   if (BlackHoles.areUnlocked && !BlackHoles.arePaused) {
     totalGameTime = BlackHoles.calculateGameTimeFromRealTime(seconds, BlackHoles.calculateSpeedups());

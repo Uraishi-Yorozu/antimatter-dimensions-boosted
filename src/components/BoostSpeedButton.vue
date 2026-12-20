@@ -9,8 +9,8 @@ export default {
   computed: {
     buttonText() {
       return this.isBoosted
-        ? "Game Speed x100: ON (Boosted)"
-        : "Game Speed x100: OFF";
+        ? `Game Speed x${BoostedSpeed.multiplier}: ON (Boosted)`
+        : `Game Speed x${BoostedSpeed.multiplier}: OFF`;
     }
   },
   methods: {

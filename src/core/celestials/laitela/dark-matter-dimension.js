@@ -27,7 +27,9 @@ export class DarkMatterDimensionState extends DimensionState {
   }
 
   // Does not include DM, only DE per second
-  get productionPerSecond() { return this.powerDE * 1000 / this.interval; }
+  get productionPerSecond() {
+    return this.powerDE * 1000 / this.interval * DarkMatterDimensions.boostedFactor;
+  }
 
   get unlockUpgrade() {
     // The 15th Imaginary Upgrade unlocked Laitela and the 1st DMD
@@ -240,6 +242,12 @@ export class DarkMatterDimensionState extends DimensionState {
 export const DarkMatterDimension = DarkMatterDimensionState.createAccessor();
 
 export const DarkMatterDimensions = {
+  // Boosted mod: real-time accumulation factor, (mod booster)^0.3
+  // (x100^0.3 ~= x3.98 while the toggle is on, x1 while off / in EC12).
+  get boostedFactor() {
+    return Math.pow(BoostedSpeed.activeFactor, 0.3);
+  },
+
   /**
    * @type {DarkMatterDimension[]}
    */
@@ -247,10 +255,16 @@ export const DarkMatterDimensions = {
 
   tick(realDiff) {
     if (!Laitela.isUnlocked) return;
+    // Boosted mod: Dark Matter Dimensions accumulate real time (mod
+    // booster)^0.3 times as fast (x100^0.3 ~= x3.98 while the toggle is on,
+    // x1 while off / in EC12), so DM and DE production rates scale by the
+    // same factor. Interval values, the 10ms cap, and Ascension conditions
+    // are unchanged.
+    const boostedRealDiff = realDiff * this.boostedFactor;
     for (let tier = 4; tier >= 1; tier--) {
       const dim = DarkMatterDimension(tier);
       if (!dim.isUnlocked) continue;
-      dim.timeSinceLastUpdate += realDiff;
+      dim.timeSinceLastUpdate += boostedRealDiff;
       if (dim.interval < dim.timeSinceLastUpdate) {
         const ticks = Math.floor(dim.timeSinceLastUpdate / dim.interval);
         const productionDM = dim.amount.times(ticks).times(dim.powerDM);
@@ -265,7 +279,7 @@ export const DarkMatterDimensions = {
     }
     if (SingularityMilestone.dim4Generation.canBeApplied && Laitela.annihilationUnlocked) {
       DarkMatterDimension(4).amount = DarkMatterDimension(4).amount
-        .plus(SingularityMilestone.dim4Generation.effectValue * realDiff / 1000);
+        .plus(SingularityMilestone.dim4Generation.effectValue * boostedRealDiff / 1000);
     }
   },
 

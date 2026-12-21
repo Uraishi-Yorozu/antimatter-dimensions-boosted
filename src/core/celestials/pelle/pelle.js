@@ -88,6 +88,8 @@ export const Pelle = {
     // Boosted mod: final update of the max pre-Pelle Antimatter record
     Metaverse.updateMaxPrePelleAntimatter();
     player.celestials.pelle.doomed = true;
+    // Boosted mod: entering Pelle resets Galaxy Groups
+    Metaverse.resetGalaxyGroupsOnPelleEntry();
     Pelle.armageddon(false);
     respecTimeStudies(true);
     Currency.infinityPoints.reset();

@@ -64,7 +64,10 @@ export const MachineHandler = {
 
   // Time in seconds to reduce the missing amount by a factor of two
   get scaleTimeForIM() {
-    return 60 / ImaginaryUpgrade(20).effectOrDefault(1);
+    // Boosted mod: Imaginary Machine gain speed is multiplied by
+    // (mod booster)^0.4 (x100^0.4 ~= x6.31 while the toggle is on,
+    // x1 while off / in EC12), so the halving time divides by it.
+    return 60 / (ImaginaryUpgrade(20).effectOrDefault(1) * Math.pow(BoostedSpeed.activeFactor, 0.4));
   },
 
   gainedImaginaryMachines(diff) {

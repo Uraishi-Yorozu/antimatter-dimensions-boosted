@@ -8,6 +8,10 @@
 // - offline progress in src/game.js and src/core/black-hole.js
 // - Ra's memory production in src/core/celestials/ra/ra.js
 //   (square root of the multiplier on each of chunk gain and memory gain)
+// - Effarig's Relic Shard gain in src/core/celestials/effarig.js
+//   (multiplier^0.7)
+// - Imaginary Machine gain speed in src/core/machines.js
+//   (multiplier^0.4)
 // - the header button label in src/components/BoostSpeedButton.vue
 // Effects that read the total game speed (e.g. Auto-EC completion) follow
 // automatically through getGameSpeedupFactor().

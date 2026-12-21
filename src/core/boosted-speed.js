@@ -12,7 +12,8 @@
 //   (multiplier^0.7)
 // - Imaginary Machine gain speed in src/core/machines.js
 //   (multiplier^0.4)
-// - Glyph Alchemy Momentum growth in src/game.js (multiplier^0.4)
+// - Glyph Alchemy Momentum increase in src/core/celestials/ra/ra.js
+//   (multiplier^0.4 on the amount above 1)
 // - the header button label in src/components/BoostSpeedButton.vue
 // Effects that read the total game speed (e.g. Auto-EC completion) follow
 // automatically through getGameSpeedupFactor().

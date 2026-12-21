@@ -25,6 +25,7 @@ export default {
       isDoomed: false,
       antimatter: new Decimal(0),
       antimatterPerSec: new Decimal(0),
+      isAntimatterCapped: false,
     };
   },
   methods: {
@@ -35,6 +36,7 @@ export default {
       this.isModern = player.options.newUI;
       this.isDoomed = Pelle.isDoomed;
       this.antimatter.copyFrom(Currency.antimatter);
+      this.isAntimatterCapped = !this.isDoomed && this.antimatter.gte(Decimal.MAX_VALUE);
       this.hasRealityButton = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
       if (!this.hasRealityButton) this.antimatterPerSec.copyFrom(Currency.antimatter.productionPerSecond);
     },
@@ -47,7 +49,11 @@ export default {
     v-if="shouldDisplay"
     class="c-prestige-button-container"
   >
-    <span>You have <span class="c-game-header__antimatter">{{ format(antimatter, 2, 1) }}</span> antimatter.</span>
+    <span>
+      You have
+      <span class="c-game-header__antimatter">{{ isAntimatterCapped ? "Capped" : format(antimatter, 2, 1) }}</span>
+      antimatter.
+    </span>
     <div
       v-if="hasRealityButton"
       class="c-reality-container"

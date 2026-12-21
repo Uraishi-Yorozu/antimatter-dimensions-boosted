@@ -500,8 +500,12 @@ export const Metaverse = {
     if (!this.canClaimGalaxyGroup) return false;
     this.state.galaxyGroups = this.galaxyGroups + 1;
     // Claiming performs an Eternity reset: a normal Eternity (with rewards)
-    // when eligible, otherwise a forced reset without rewards
-    const resetDone = Player.canEternity ? eternity() : eternity(true);
+    // when eligible, otherwise a forced reset without rewards. Claiming in
+    // Pelle must not trigger the Eternity Pelle Strike (decided by 瑞規
+    // 2026-12-22); it triggers on the next ordinary Eternity instead.
+    const resetDone = Player.canEternity
+      ? eternity(false, false, { suppressPelleStrike: true })
+      : eternity(true, false, { suppressPelleStrike: true });
     if (!resetDone) {
       this.state.galaxyGroups--;
       return false;

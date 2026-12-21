@@ -54,13 +54,14 @@ export default {
     <br>
     <div>
       Each Galaxy Group counts as +1 effective Galaxy for tickspeed;
-      Distant Galaxy Groups count as an additional +4.
+      Distant Galaxy Groups count as an additional +9.
       Galaxy Groups currently grant
       +{{ formatFloat(effectiveGalaxyBonus, 2) }} effective Galaxies.
       Antimatter Galaxies are {{ formatPercents(antimatterGalaxyStrengthBonus) }} stronger
       based on your Galaxy Groups (Replicanti Galaxies are not affected).
       The bonus above includes the same strengthening.
-      (Galaxy Groups reset on a Metaverse reset.)
+      (Galaxy Groups reset on Reality until you obtain the "Perks of living"
+      Achievement, on entering Pelle, and on a Metaverse reset.)
     </div>
   </div>
 </template>

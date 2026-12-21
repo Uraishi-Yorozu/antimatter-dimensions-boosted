@@ -396,7 +396,13 @@ export const Ra = {
   },
   get momentumValue() {
     const hoursFromUnlock = TimeSpan.fromMilliseconds(player.celestials.ra.momentumTime).totalHours;
-    return Math.clampMax(1 + 0.005 * hoursFromUnlock, AlchemyResource.momentum.effectValue);
+    const baseValue = Math.clampMax(1 + 0.005 * hoursFromUnlock, AlchemyResource.momentum.effectValue);
+    // Boosted mod: the increase above 1 is multiplied by (mod booster)^0.4
+    // (x100^0.4 ~= x6.31 while the toggle is on, x1 while off / in EC12), so
+    // it grows by ~0.0315 per real-time hour. The maximum itself is
+    // unchanged (decided by 瑞規 2026-12-21).
+    return Math.clampMax(1 + (baseValue - 1) * Math.pow(BoostedSpeed.activeFactor, 0.4),
+      AlchemyResource.momentum.effectValue);
   },
   quotes: Quotes.ra,
   symbol: "<i class='fas fa-sun'></i>"

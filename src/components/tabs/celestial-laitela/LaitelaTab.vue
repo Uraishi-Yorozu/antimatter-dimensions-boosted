@@ -64,7 +64,8 @@ export default {
       this.showAnnihilation = Laitela.annihilationUnlocked;
 
       const d1 = DarkMatterDimension(1);
-      this.darkMatterGain = d1.amount.times(d1.powerDM).divide(d1.interval).times(1000);
+      this.darkMatterGain = d1.amount.times(d1.powerDM).divide(d1.interval).times(1000)
+        .times(DarkMatterDimensions.boostedFactor);
     },
     maxAll() {
       Laitela.maxAllDMDimensions(4);

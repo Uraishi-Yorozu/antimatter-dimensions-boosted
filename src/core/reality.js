@@ -617,6 +617,11 @@ export function finishProcessReality(realityProps) {
 
   lockAchievementsOnReality();
 
+  // Boosted mod: Galaxy Groups reset on each Reality until Achievement
+  // 146 "Perks of living" is obtained. Reset-only Reality-content resets
+  // (celestial runs, glyph undo/swap, Armageddon) do not reset them.
+  if (!isReset) Metaverse.resetGalaxyGroupsOnReality();
+
   // Because initializeChallengeCompletions has some code that completes normal challenges with 2 eternities,
   // and we haven't reset eternities yet (and I'm nervous about changing the order of this code),
   // add a flag to indicate that this is a reality reset.

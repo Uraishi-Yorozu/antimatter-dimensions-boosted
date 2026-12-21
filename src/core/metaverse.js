@@ -20,7 +20,7 @@ export const Metaverse = {
   // removed on 2026-12-15 (too overpowered); 瑞規 plans to re-release them
   // later under a different means/criteria.
   groupEffectiveGalaxies: 1,
-  distantGroupBonusEffectiveGalaxies: 4,
+  distantGroupBonusEffectiveGalaxies: 9,
   antimatterGalaxyStrengthPerGroup: 0.01,
 
 
@@ -452,7 +452,9 @@ export const Metaverse = {
 
   // Galaxy Groups are claimed manually (decided 2026-12-13): pressing the
   // claim button grants one Group and performs an Eternity reset. Claimed
-  // Groups reset on a Metaverse reset. Thresholds for the n-th Group:
+  // Groups reset on a Metaverse reset, and (decided by 瑞規 2026-12-21)
+  // on each Reality until Achievement 146 "Perks of living" is obtained;
+  // after that they persist across Realities. Thresholds for the n-th Group:
   // 1st at 0 Galaxies, then +40 Galaxies each up to the 21st at 800, then
   // doubling: 22nd at 1600, 23rd at 3200, 24th at 6400, ... Groups claimed
   // at a threshold of 800 or more are Distant Galaxy Groups.
@@ -481,6 +483,19 @@ export const Metaverse = {
     return this.isUnlocked && this.galaxies >= this.nextGalaxyGroupAt;
   },
 
+  // Called on an actual Reality (not on reset-only Reality-content
+  // resets such as celestial runs, glyph undo/swap, or Armageddon).
+  resetGalaxyGroupsOnReality() {
+    if (!Achievement(146).isUnlocked) this.state.galaxyGroups = 0;
+  },
+
+  // Entering Pelle (initial Dooming) always resets Galaxy Groups, even
+  // after Achievement 146 is obtained (decided by 瑞規 2026-12-21).
+  // Armageddon does not.
+  resetGalaxyGroupsOnPelleEntry() {
+    this.state.galaxyGroups = 0;
+  },
+
   claimGalaxyGroup() {
     if (!this.canClaimGalaxyGroup) return false;
     this.state.galaxyGroups = this.galaxyGroups + 1;
@@ -498,10 +513,16 @@ export const Metaverse = {
   // current Metaverse run. Distant Groups grant an additional bonus on
   // top of the normal per-Group value. The per-Group Antimatter Galaxy
   // strength multiplier also applies to this bonus.
+  // Group bonus before the strength multiplier, as a raw Galaxy count
+  // for display in the Multiplier Breakdown (like the other Galaxy
+  // types, which show their count and strength separately).
+  get groupBaseGalaxyBonus() {
+    return this.galaxyGroups * this.groupEffectiveGalaxies +
+      this.distantGalaxyGroups * this.distantGroupBonusEffectiveGalaxies;
+  },
+
   get groupEffectiveGalaxyBonus() {
-    return (this.galaxyGroups * this.groupEffectiveGalaxies +
-      this.distantGalaxyGroups * this.distantGroupBonusEffectiveGalaxies) *
-      this.antimatterGalaxyStrengthMultiplier;
+    return this.groupBaseGalaxyBonus * this.antimatterGalaxyStrengthMultiplier;
   },
 
   get effectiveGalaxyBonus() {

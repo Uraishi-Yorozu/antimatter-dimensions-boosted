@@ -199,7 +199,12 @@ window.DecimalCurrency = DecimalCurrency;
 Currency.antimatter = new class extends DecimalCurrency {
   get value() { return player.antimatter; }
 
-  set value(value) {
+  set value(newValue) {
+    // Boosted mod: outside Pelle, Antimatter is capped at Decimal.MAX_VALUE
+    // (1e9e15) so overflow cannot break the game; the header shows "Capped"
+    // at the cap. Inside Pelle this does not apply (decided by 瑞規
+    // 2026-12-22).
+    const value = Pelle.isDoomed ? newValue : Decimal.min(newValue, Decimal.MAX_VALUE);
     if (InfinityChallenges.nextIC) InfinityChallenges.notifyICUnlock(value);
     if (GameCache.cheapestAntimatterAutobuyer.value && value.gte(GameCache.cheapestAntimatterAutobuyer.value)) {
       // Clicking into the automation tab clears the trigger and prevents it from retriggering as long as the player
@@ -224,15 +229,18 @@ Currency.antimatter = new class extends DecimalCurrency {
   add(amount) {
     super.add(amount);
     if (amount.gt(0)) {
-      player.records.totalAntimatter = player.records.totalAntimatter.add(amount);
+      player.records.totalAntimatter = Pelle.isDoomed
+        ? player.records.totalAntimatter.add(amount)
+        : Decimal.min(player.records.totalAntimatter.add(amount), Decimal.MAX_VALUE);
       player.requirementChecks.reality.noAM = false;
     }
   }
 
   get productionPerSecond() {
-    return NormalChallenge(12).isRunning
+    const production = NormalChallenge(12).isRunning
       ? AntimatterDimension(1).productionPerRealSecond.plus(AntimatterDimension(2).productionPerRealSecond)
       : AntimatterDimension(1).productionPerRealSecond;
+    return Pelle.isDoomed ? production : Decimal.min(production, Decimal.MAX_VALUE);
   }
 
   get startingValue() {

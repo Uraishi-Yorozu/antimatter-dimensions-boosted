@@ -58,8 +58,11 @@ export const galaxies = {
   },
   metaverse: {
     name: "Galaxy Groups",
-    displayOverride: () =>
-      `+${formatFloat(Metaverse.effectiveGalaxyBonus, 2)} effective Galaxies`,
+    displayOverride: () => {
+      const num = Metaverse.groupBaseGalaxyBonus;
+      const mult = MultiplierTabHelper.globalGalaxyMult() * Metaverse.antimatterGalaxyStrengthMultiplier;
+      return `${formatInt(num)}, ${formatX(mult, 2, 2)} strength`;
+    },
     multValue: () => Decimal.pow10(Metaverse.effectiveGalaxyBonus),
     isActive: () => Metaverse.effectiveGalaxyBonus > 0,
     icon: MultiplierTabIcons.GALAXY,

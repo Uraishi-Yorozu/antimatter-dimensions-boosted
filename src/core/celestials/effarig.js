@@ -72,8 +72,10 @@ export const Effarig = {
   },
   get shardsGained() {
     if (!TeresaUnlocks.effarig.canBeApplied) return 0;
+    // Boosted mod: Relic Shard gain is multiplied by (mod game speed)^0.7
+    // (x100^0.7 ~= x25.12 while the toggle is on, x1 while off / in EC12).
     return Math.floor(Math.pow(Currency.eternityPoints.exponent / 7500, this.glyphEffectAmount)) *
-      AlchemyResource.effarig.effectValue;
+      AlchemyResource.effarig.effectValue * Math.pow(BoostedSpeed.activeFactor, 0.7);
   },
   get maxRarityBoost() {
     return 5 * Math.log10(Math.log10(Currency.relicShards.value + 10));

@@ -1089,7 +1089,7 @@ export const normalAchievements = [
     description: "Have all Perks bought.",
     checkRequirement: () => Perks.all.every(perk => perk.isBought),
     checkEvent: GAME_EVENT.PERK_BOUGHT,
-    get reward() { return `+${formatPercents(0.01)} Glyph rarity.`; },
+    get reward() { return `+${formatPercents(0.01)} Glyph rarity. Galaxy Groups are kept on Reality.`; },
     effect: 1
   },
   {

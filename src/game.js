@@ -405,7 +405,11 @@ export function realTimeMechanics(realDiff) {
   // This is in order to prevent players from using time inside of Ra's reality for amplification as well
   Ra.memoryTick(realDiff, !Enslaved.isStoringRealTime);
   if (AlchemyResource.momentum.isUnlocked) {
-    player.celestials.ra.momentumTime += realDiff * Achievement(175).effectOrDefault(1);
+    // Boosted mod: Momentum grows (mod booster)^0.4 times as fast
+    // (x100^0.4 ~= x6.31 while the toggle is on, x1 while off / in EC12).
+    // The cap (AlchemyResource.momentum.effectValue) is unchanged.
+    player.celestials.ra.momentumTime += realDiff * Achievement(175).effectOrDefault(1) *
+      Math.pow(BoostedSpeed.activeFactor, 0.4);
   }
 
   DarkMatterDimensions.tick(realDiff);

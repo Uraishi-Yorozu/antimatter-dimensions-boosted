@@ -250,7 +250,45 @@ export const Ra = {
   },
   memoryTick(realDiff, generateChunks) {
     if (!this.isUnlocked) return;
+    this.autoBuyGridUpgrades();
     for (const pet of Ra.pets.all) pet.tick(realDiff, generateChunks);
+    this.autoBuyGridUpgrades();
+  },
+  // Grid Celestial lane: Recollection (memory upgrades), Fragmentation
+  // (chunk upgrades) and pet levels are automatically bought for free
+  // (cost waived entirely) as soon as the pet is unlocked, up to their
+  // caps. Level-ups go through checkForUnlocks so unlock bits, quotes
+  // and onUnlock side effects apply; in Pelle checkForUnlocks no-ops as
+  // usual, so levels rise without setting unlock bits.
+  autoBuyGridUpgrades() {
+    if (!Metaverse.autoBuyRaRecollection && !Metaverse.autoBuyRaFragmentation &&
+      !Metaverse.autoBuyRaLevels) return;
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const pet of Ra.pets.all) {
+        if (!pet.isUnlocked) continue;
+        if (Metaverse.autoBuyRaRecollection) {
+          while (!pet.memoryUpgradeCapped) {
+            pet.data.memoryUpgrades++;
+            changed = true;
+          }
+        }
+        if (Metaverse.autoBuyRaFragmentation) {
+          while (!pet.chunkUpgradeCapped) {
+            pet.data.chunkUpgrades++;
+            changed = true;
+          }
+        }
+        if (Metaverse.autoBuyRaLevels) {
+          while (pet.data.level < Ra.levelCap) {
+            pet.data.level++;
+            changed = true;
+            Ra.checkForUnlocks();
+          }
+        }
+      }
+    }
   },
   // "Antimatter Dimensions boosted" mod: the optional boosted game speed toggle also speeds up
   // Ra's memory production. The square root of its multiplier (defined in

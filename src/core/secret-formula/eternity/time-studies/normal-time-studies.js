@@ -418,8 +418,13 @@ export const normalTimeStudies = [
     cost: 15,
     requirement: [161, 162],
     reqType: TS_REQUIREMENT_TYPE.AT_LEAST_ONE,
-    description: () => `Time Shard requirement for the next Tickspeed upgrade goes up slower
-      ${formatX(1.33, 0, 2)} ➜ ${formatX(1.25, 0, 2)}`,
+    // Grid Eternity III overrides the base multiplier with 1.225, so the
+    // usual 1.33 -> 1.25 text would be wrong in that state.
+    description: () => (Metaverse.freeTickspeedRequirementMultiplier === undefined
+      ? `Time Shard requirement for the next Tickspeed upgrade goes up slower
+      ${formatX(1.33, 0, 2)} ➜ ${formatX(1.25, 0, 2)}`
+      : `Time Shard requirement for the next Tickspeed upgrade goes up slower
+      (already ${formatX(1.225, 0, 3)} from Grid Eternity III)`),
     effect: () => TS171_MULTIPLIER
   },
   {

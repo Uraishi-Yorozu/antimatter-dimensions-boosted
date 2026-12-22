@@ -39,9 +39,15 @@ export class PurchasableMechanicState extends GameMechanicState {
     return !this.isBought && this.isAffordable && this.isAvailableForPurchase;
   }
 
+  // "Antimatter Dimensions boosted" mod: Grid No Spending lane - the
+  // cost must still be held, but is not consumed.
+  get isNoSpend() {
+    return Metaverse.isNoSpendCurrency(this.currency);
+  }
+
   purchase() {
     if (!this.canBeBought) return false;
-    this.currency.subtract(this.cost);
+    if (!this.isNoSpend) this.currency.subtract(this.cost);
     this.isBought = true;
     this.onPurchased();
     GameUI.update();

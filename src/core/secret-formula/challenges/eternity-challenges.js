@@ -2,7 +2,8 @@ import { DC } from "../../constants";
 
 // Grid EC II/III raise max EC completions to 7/10; some rewards are
 // softcapped beyond the vanilla 5 completions. Completions past the 5th
-// count at a reduced rate: 10% for EC6, 40% for EC11 and EC12.
+// count at a reduced rate: 10% for EC6, 40% for EC8, EC11 and EC12.
+// Grid EC III also raises the EC2/EC4/EC9 reward caps to the 10th power.
 const softcappedECCompletions = (completions, rate) =>
   (completions <= 5 ? completions : 5 + (completions - 5) * rate);
 
@@ -35,7 +36,7 @@ export const eternityChallenges = [
       description: "1st Infinity Dimension multiplier based on Infinity Power",
       effect: completions => Currency.infinityPower.value
         .pow(1.5 / Math.max(700 - completions * 100, 200)).clampMin(1),
-      cap: DC.E100,
+      cap: () => (Metaverse.ecRewardCapsRaised ? DC.E1000 : DC.E100),
       formatEffect: value => formatX(value, 2, 1)
     }
   },
@@ -66,7 +67,7 @@ export const eternityChallenges = [
     reward: {
       description: "Infinity Dimension multiplier based on unspent IP",
       effect: completions => Currency.infinityPoints.value.pow(0.003 + completions * 0.002),
-      cap: DC.E200,
+      cap: () => (Metaverse.ecRewardCapsRaised ? DC.E2000 : DC.E200),
       formatEffect: value => formatX(value, 2, 1)
     }
   },
@@ -130,7 +131,7 @@ export const eternityChallenges = [
       description: "Infinity Power strengthens Replicanti Galaxies",
       effect: completions => {
         const infinityPower = Math.log10(Currency.infinityPower.value.pLog10() + 1);
-        return Math.max(0, Math.pow(infinityPower, 0.03 * completions) - 1);
+        return Math.max(0, Math.pow(infinityPower, 0.03 * softcappedECCompletions(completions, 0.4)) - 1);
       },
       formatEffect: value => formatPercents(value, 2)
     }
@@ -145,7 +146,7 @@ export const eternityChallenges = [
     reward: {
       description: "Infinity Dimension multiplier based on Time Shards",
       effect: completions => Currency.timeShards.value.pow(completions * 0.1).clampMin(1),
-      cap: DC.E400,
+      cap: () => (Metaverse.ecRewardCapsRaised ? DC.E4000 : DC.E400),
       formatEffect: value => formatX(value, 2, 1)
     }
   },

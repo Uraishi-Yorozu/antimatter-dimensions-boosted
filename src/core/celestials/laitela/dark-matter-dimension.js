@@ -83,6 +83,7 @@ export class DarkMatterDimensionState extends DimensionState {
       .times(this.commonDarkMult)
       .times(Math.pow(this.powerDMPerAscension, this.ascensions))
       .timesEffectsOf(SingularityMilestone.darkMatterMult, SingularityMilestone.multFromInfinitied)
+      .times(Metaverse.darkMatterDimensionMultiplier)
       .dividedBy(Math.pow(1e4, Math.pow(this.tier - 1, 0.5)));
   }
 
@@ -269,7 +270,7 @@ export const DarkMatterDimensions = {
         const ticks = Math.floor(dim.timeSinceLastUpdate / dim.interval);
         const productionDM = dim.amount.times(ticks).times(dim.powerDM);
         if (tier === 1) {
-          Currency.darkMatter.add(productionDM);
+          Currency.darkMatter.add(productionDM.times(Metaverse.darkMatterGainMultiplier));
         } else {
           DarkMatterDimension(tier - 1).amount = DarkMatterDimension(tier - 1).amount.plus(productionDM);
         }

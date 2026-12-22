@@ -462,6 +462,7 @@ export const GameStorage = {
     }
 
     Metaverse.zeroGalaxyClusters(player.metaverse);
+    Metaverse.initializeTotalPerkPointsEarned();
 
     this.saves[this.currentSlot] = player;
     this.lastUpdateOnLoad = player.lastUpdate;

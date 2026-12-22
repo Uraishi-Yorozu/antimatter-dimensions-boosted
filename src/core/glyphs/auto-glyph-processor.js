@@ -322,6 +322,8 @@ export function getGlyphLevelInputs() {
 
   const singularityEffect = SingularityMilestone.glyphLevelFromSingularities.effectOrDefault(1);
   baseLevel *= singularityEffect;
+  // Grid Reality & Celestial root (x1.05) and Perk III apply before instability
+  baseLevel *= Metaverse.glyphLevelPreInstabilityMultiplier;
 
   let scaledLevel = baseLevel;
   // The softcap starts at begin and rate determines how quickly level scales after the cap, turning a linear pre-cap
@@ -346,6 +348,9 @@ export function getGlyphLevelInputs() {
     Metaverse.glyphLevelBonus;
   baseLevel += incAfterInstability;
   scaledLevel += incAfterInstability;
+  // Grid No Spending III: x1.1 after instability
+  scaledLevel *= Metaverse.glyphLevelPostInstabilityMultiplier;
+  baseLevel *= Metaverse.glyphLevelPostInstabilityMultiplier;
   return {
     ep: sources.ep,
     repl: sources.repl,
@@ -356,6 +361,8 @@ export function getGlyphLevelInputs() {
     rowFactor: staticFactors.realityUpgrades,
     achievementFactor: staticFactors.achievements,
     metaverseFactor: Metaverse.glyphLevelBonus,
+    gridPreInstabilityFactor: Metaverse.glyphLevelPreInstabilityMultiplier,
+    gridPostInstabilityFactor: Metaverse.glyphLevelPostInstabilityMultiplier,
     shardFactor,
     singularityEffect,
     rawLevel: baseLevel,

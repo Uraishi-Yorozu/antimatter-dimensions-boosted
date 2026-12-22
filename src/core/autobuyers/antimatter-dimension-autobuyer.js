@@ -125,7 +125,9 @@ export class AntimatterDimensionAutobuyerState extends UpgradeableAutobuyerState
 
   upgradeBulk() {
     if (this.hasMaxedBulk) return;
-    if (!Currency.infinityPoints.purchase(this.cost)) return;
+    if (!(Metaverse.noSpendAntimatterAndIP
+      ? Currency.infinityPoints.gte(this.cost)
+      : Currency.infinityPoints.purchase(this.cost))) return;
     this.data.bulk = Math.clampMax(this.bulk * 2, this.bulkCap);
     this.data.cost = Math.ceil(2.4 * this.cost);
     Achievement(61).tryUnlock();

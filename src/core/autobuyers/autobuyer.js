@@ -142,7 +142,9 @@ export class UpgradeableAutobuyerState extends IntervaledAutobuyerState {
 
   upgradeInterval(free) {
     if (this.hasMaxedInterval) return;
-    if (!free && !Currency.infinityPoints.purchase(this.cost)) return;
+    if (!free && !(Metaverse.noSpendAntimatterAndIP
+      ? Currency.infinityPoints.gte(this.cost)
+      : Currency.infinityPoints.purchase(this.cost))) return;
     this.data.cost *= 2;
     this.data.interval = Math.clampMin(this.data.interval * 0.6, 100);
     Achievement(52).tryUnlock();

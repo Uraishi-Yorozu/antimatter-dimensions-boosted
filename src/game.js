@@ -584,7 +584,7 @@ export function gameLoop(passDiff, options = {}) {
 
   const uncountabilityGain = AlchemyResource.uncountability.effectValue * Time.unscaledDeltaTime.totalSeconds;
   Currency.realities.add(uncountabilityGain);
-  Currency.perkPoints.add(uncountabilityGain);
+  Metaverse.gainPerkPoints(uncountabilityGain);
 
   if (Perk.autocompleteEC1.canBeApplied) {
     // "Antimatter Dimensions boosted" mod: when the game speed is at least x1, auto-EC completion

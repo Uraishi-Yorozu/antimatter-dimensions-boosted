@@ -271,7 +271,7 @@ class InfinityDimensionState extends DimensionState {
       return false;
     }
 
-    Currency.infinityPoints.purchase(this.cost);
+    if (!Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.purchase(this.cost);
     this.cost = Decimal.round(this.cost.times(this.costMultiplier));
     // Because each ID purchase gives 10 IDs
     this.amount = this.amount.plus(10);
@@ -303,12 +303,13 @@ class InfinityDimensionState extends DimensionState {
       Currency.infinityPoints.value,
       this.cost,
       this.costMultiplier,
-      purchasesUntilHardcap
+      purchasesUntilHardcap,
+      Metaverse.noSpendAntimatterAndIP
     );
 
     if (costScaling.purchases <= 0) return false;
 
-    Currency.infinityPoints.purchase(costScaling.totalCost);
+    if (!Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.purchase(costScaling.totalCost);
     this.cost = this.cost.times(costScaling.totalCostMultiplier);
     // Because each ID purchase gives 10 IDs
     this.amount = this.amount.plus(10 * costScaling.purchases);

@@ -207,7 +207,7 @@ export function buyOneDimension(tier) {
 
   if (tier === 8 && Enslaved.isRunning && AntimatterDimension(8).bought >= 1) return false;
 
-  dimension.currencyAmount = dimension.currencyAmount.minus(cost);
+  dimension.spendCurrencyAmount(cost);
 
   if (dimension.boughtBefore10 === 9) {
     dimension.challengeCostBump();
@@ -232,7 +232,7 @@ export function buyManyDimension(tier) {
 
   if (tier === 8 && Enslaved.isRunning) return buyOneDimension(8);
 
-  dimension.currencyAmount = dimension.currencyAmount.minus(cost);
+  dimension.spendCurrencyAmount(cost);
   dimension.challengeCostBump();
   dimension.amount = dimension.amount.plus(dimension.remainingUntil10);
   dimension.bought += dimension.remainingUntil10;
@@ -250,7 +250,7 @@ export function buyAsManyAsYouCanBuy(tier) {
 
   if (tier === 8 && Enslaved.isRunning) return buyOneDimension(8);
 
-  dimension.currencyAmount = dimension.currencyAmount.minus(cost);
+  dimension.spendCurrencyAmount(cost);
   dimension.challengeCostBump();
   dimension.amount = dimension.amount.plus(howMany);
   dimension.bought += howMany;
@@ -299,7 +299,7 @@ export function buyMaxDimension(tier, bulk = Infinity) {
 
   // Buy any remaining until 10 before attempting to bulk-buy
   if (dimension.currencyAmount.gte(cost)) {
-    dimension.currencyAmount = dimension.currencyAmount.minus(cost);
+    dimension.spendCurrencyAmount(cost);
     buyUntilTen(tier);
     bulkLeft--;
   }
@@ -311,7 +311,7 @@ export function buyMaxDimension(tier, bulk = Infinity) {
     while (dimension.isAffordableUntil10 && dimension.cost.lt(goal) && bulkLeft > 0) {
       // We can use dimension.currencyAmount or Currency.antimatter here, they're the same,
       // but it seems safest to use dimension.currencyAmount for consistency.
-      dimension.currencyAmount = dimension.currencyAmount.minus(dimension.costUntil10);
+      dimension.spendCurrencyAmount(dimension.costUntil10);
       buyUntilTen(tier);
       bulkLeft--;
     }
@@ -329,7 +329,7 @@ export function buyMaxDimension(tier, bulk = Infinity) {
   if (buying > bulkLeft) buying = bulkLeft;
   dimension.amount = dimension.amount.plus(10 * buying).round();
   dimension.bought += 10 * buying;
-  dimension.currencyAmount = dimension.currencyAmount.minus(Decimal.pow10(maxBought.logPrice));
+  dimension.spendCurrencyAmount(Decimal.pow10(maxBought.logPrice));
 }
 
 class AntimatterDimensionState extends DimensionState {
@@ -466,6 +466,15 @@ class AntimatterDimensionState extends DimensionState {
   set currencyAmount(value) {
     if (this.tier >= 3 && NormalChallenge(6).isRunning) AntimatterDimension(this.tier - 2).amount = value;
     else Currency.antimatter.value = value;
+  }
+
+  // Grid No Spending I: purchases costing Antimatter do not spend it.
+  // In Normal Challenge 6, tier 3+ purchases cost a lower dimension's
+  // amount instead of Antimatter, so those still consume it.
+  spendCurrencyAmount(cost) {
+    const costsAntimatter = !(this.tier >= 3 && NormalChallenge(6).isRunning);
+    if (costsAntimatter && Metaverse.noSpendAntimatterAndIP) return;
+    this.currencyAmount = this.currencyAmount.minus(cost);
   }
 
   /**

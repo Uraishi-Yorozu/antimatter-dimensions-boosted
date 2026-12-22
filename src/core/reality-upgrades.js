@@ -30,6 +30,11 @@ class RealityUpgradeState extends BitPurchasableMechanicState {
     return Currency.realityMachines;
   }
 
+  // Grid No Spending III: Reality Upgrades do not spend RM.
+  get isNoSpend() {
+    return Metaverse.noSpendMachines;
+  }
+
   get bitIndex() {
     return this.id;
   }
@@ -73,6 +78,9 @@ class RealityUpgradeState extends BitPurchasableMechanicState {
   }
 
   get isAvailableForPurchase() {
+    // Grid Perk II: 2nd/3rd row Reality Upgrades (ids 6-15) have no
+    // Requirements.
+    if (Metaverse.realityUpgradeRequirementsRemoved && this.id >= 6 && this.id <= 15) return true;
     return (player.reality.upgReqs & (1 << this.id)) !== 0;
   }
 
@@ -81,6 +89,8 @@ class RealityUpgradeState extends BitPurchasableMechanicState {
   }
 
   tryUnlock() {
+    // Grid Perk II already removed the Requirement; do not notify later.
+    if (Metaverse.realityUpgradeRequirementsRemoved && this.id >= 6 && this.id <= 15) return;
     const realityReached = PlayerProgress.realityUnlocked() || TimeStudy.reality.isBought;
     if (!realityReached || this.isAvailableForPurchase || !this.config.checkRequirement()) return;
     player.reality.upgReqs |= (1 << this.id);
@@ -109,6 +119,10 @@ class RealityUpgradeState extends BitPurchasableMechanicState {
 class RebuyableRealityUpgradeState extends RebuyableMechanicState {
   get currency() {
     return Currency.realityMachines;
+  }
+
+  get isNoSpend() {
+    return Metaverse.noSpendMachines;
   }
 
   get boughtAmount() {

@@ -181,9 +181,18 @@ class InfinityIPMultUpgrade extends GameMechanicState {
     if (!TimeStudy(181).isBought) {
       Autobuyer.bigCrunch.bumpAmount(DC.D2.pow(amount));
     }
-    Currency.infinityPoints.subtract(Decimal.sumGeometricSeries(amount, this.cost, this.costIncrease, 0));
+    if (!Metaverse.noSpendAntimatterAndIP) {
+      Currency.infinityPoints.subtract(Decimal.sumGeometricSeries(amount, this.cost, this.costIncrease, 0));
+    }
     player.IPMultPurchases += amount;
     GameUI.update();
+  }
+
+  // Grid No Spending I: quantity is limited by the last individual cost
+  // being held, not by the cumulative sum.
+  freePurchases(availableIP) {
+    if (availableIP.lt(this.cost)) return 0;
+    return Math.floor(availableIP.div(this.cost).log10() / Math.log10(this.costIncrease)) + 1;
   }
 
   buyMax() {
@@ -191,7 +200,9 @@ class InfinityIPMultUpgrade extends GameMechanicState {
     if (!this.hasIncreasedCost) {
       // Only allow IP below the softcap to be used
       const availableIP = Currency.infinityPoints.value.clampMax(this.config.costIncreaseThreshold);
-      const purchases = Decimal.affordGeometricSeries(availableIP, this.cost, this.costIncrease, 0).toNumber();
+      const purchases = Metaverse.noSpendAntimatterAndIP
+        ? this.freePurchases(availableIP)
+        : Decimal.affordGeometricSeries(availableIP, this.cost, this.costIncrease, 0).toNumber();
       if (purchases <= 0) return;
       this.purchase(purchases);
     }
@@ -199,8 +210,14 @@ class InfinityIPMultUpgrade extends GameMechanicState {
     // (for example, we have 1e4000000 IP and no mult - first it will go to (but not including) 1e3000000 and then
     // it will go in this part)
     if (this.hasIncreasedCost) {
-      const availableIP = Currency.infinityPoints.value.clampMax(this.config.costCap);
-      const purchases = Decimal.affordGeometricSeries(availableIP, this.cost, this.costIncrease, 0).toNumber();
+      // Under no-spend, clamp below the cap so the purchase at cost = cap
+      // (which isCapped forbids) is not included.
+      const availableIP = Currency.infinityPoints.value.clampMax(Metaverse.noSpendAntimatterAndIP
+        ? this.config.costCap.times(0.999999)
+        : this.config.costCap);
+      const purchases = Metaverse.noSpendAntimatterAndIP
+        ? this.freePurchases(availableIP)
+        : Decimal.affordGeometricSeries(availableIP, this.cost, this.costIncrease, 0).toNumber();
       if (purchases <= 0) return;
       this.purchase(purchases);
     }

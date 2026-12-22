@@ -10,8 +10,8 @@ export const Metaverse = {
   branches: [
     { key: "antimatterInfinity", name: "Antimatter & Infinity" },
     { key: "eternityDilation", name: "Eternity & Dilation" },
-    { key: "realityPerks", name: "Reality & Perks" },
-    { key: "celestialsPelle", name: "Celestials & Pelle" },
+    { key: "realityCelestial", name: "Reality & Celestial" },
+    { key: "pelleMetaverse", name: "Pelle & Metaverse" },
   ],
 
   // Galaxy Group effects (decided 2026-12-14): Groups count as effective
@@ -164,6 +164,86 @@ export const Metaverse = {
         "Keeps the TP4 and TGR Perks.",
       perks: [83, 52],
     },
+    // Reality & Celestial branch (410 Grid total, designed by 瑞規
+    // 2026-12-22; the final Pelle & Metaverse branch is not yet designed)
+    {
+      id: "realityCelestial-root", branch: "realityCelestial", lane: 0, position: 0, cost: 20,
+      name: "Reality & Celestial",
+      description: "Glyph level is multiplied by 1.05. " +
+        "Each upgrade bought in this branch multiplies Reality Machine gain by 5. " +
+        "Keeps the START and REAL Perks.",
+      perks: [0, 46],
+    },
+    {
+      id: "realityCelestial-cost1", branch: "realityCelestial", lane: 1, position: 1, cost: 30,
+      name: "No Spending I",
+      description: "Purchases that cost Antimatter or Infinity Points no longer spend them " +
+        "(you must still hold the cost). Antimatter Galaxy requirement base is reduced by 4 again.",
+      perks: [],
+    },
+    {
+      id: "realityCelestial-cost2", branch: "realityCelestial", lane: 1, position: 2, cost: 45,
+      name: "No Spending II",
+      description: "Purchases that cost Eternity Points no longer spend them " +
+        "(you must still hold the cost). Dimension Boost requirement base is reduced by 1.",
+      perks: [],
+    },
+    {
+      id: "realityCelestial-cost3", branch: "realityCelestial", lane: 1, position: 3, cost: 55,
+      name: "No Spending III",
+      description: "Reality Upgrades and Imaginary Upgrades no longer spend Reality Machines " +
+        "or Imaginary Machines. Glyph level is multiplied by 1.1 after instability.",
+      perks: [],
+    },
+    {
+      id: "realityCelestial-perk1", branch: "realityCelestial", lane: 2, position: 1, cost: 30,
+      name: "Perk I",
+      description: "Your total Perk Points earned this Metaverse run multiply Tachyon Particle " +
+        "and Dilated Time gain. " +
+        "Keeps the TGR, DAU and DAS Perks.",
+      perks: [52, 100, 103],
+    },
+    {
+      id: "realityCelestial-perk2", branch: "realityCelestial", lane: 2, position: 2, cost: 45,
+      name: "Perk II",
+      description: "Your total Perk Points earned this Metaverse run ^0.5 multiply Reality " +
+        "Machine gain, and the " +
+        "2nd and 3rd rows of Reality Upgrades have no Requirements. " +
+        "Keeps the DU1, DU2 and ATT Perks.",
+      perks: [42, 43, 44],
+    },
+    {
+      id: "realityCelestial-perk3", branch: "realityCelestial", lane: 2, position: 3, cost: 55,
+      name: "Perk III",
+      description: "Glyph level is multiplied by " +
+        "min(1 + log15(total Perk Points earned this Metaverse run) / 10, 1.5) " +
+        "before instability. Keeps all Perks.",
+      // All 48 Perk ids; purchaseNode refunds Perk Points spent on them.
+      perks: [0, 10, 12, 13, 14, 15, 16, 17, 30, 31, 40, 41, 42, 43, 44, 45, 46, 51, 52, 53,
+        54, 55, 56, 57, 60, 61, 62, 70, 71, 72, 73, 80, 81, 82, 83, 100, 101, 102, 103, 104,
+        105, 106, 107, 201, 202, 203, 204, 205],
+    },
+    {
+      id: "realityCelestial-celestial1", branch: "realityCelestial", lane: 3, position: 1, cost: 30,
+      name: "Celestial I",
+      description: "Ra's Recollection upgrades are automatically bought for free. " +
+        "All Dark Matter Dimensions produce 5x Dark Matter.",
+      perks: [],
+    },
+    {
+      id: "realityCelestial-celestial2", branch: "realityCelestial", lane: 3, position: 2, cost: 45,
+      name: "Celestial II",
+      description: "Ra's Fragmentation upgrades are automatically bought for free. " +
+        "Dark Matter gain is multiplied by 20.",
+      perks: [],
+    },
+    {
+      id: "realityCelestial-celestial3", branch: "realityCelestial", lane: 3, position: 3, cost: 55,
+      name: "Celestial III",
+      description: "Ra's Celestial levels are automatically bought for free. " +
+        "Dark Matter gain is multiplied by log2(Dark Matter) ^1.5.",
+      perks: [],
+    },
   ],
 
   treeNode(id) {
@@ -267,7 +347,17 @@ export const Metaverse = {
   },
 
   get galaxyRequirementIncreaseReduction() {
-    return this.isNodePurchased("antimatterInfinity-antimatter2") ? 4 : 0;
+    // Antimatter II and No Spending I each reduce the base by 4, stacking.
+    let reduction = 0;
+    if (this.isNodePurchased("antimatterInfinity-antimatter2")) reduction += 4;
+    if (this.isNodePurchased("realityCelestial-cost1")) reduction += 4;
+    return reduction;
+  },
+
+  // No Spending II: Dimension Boost requirement base reduced by 1
+  // (see DimBoost.requirement in dimboost.js).
+  get dimboostRequirementReduction() {
+    return this.isNodePurchased("realityCelestial-cost2") ? 1 : 0;
   },
 
   get dimboostInfinityDimensionExponent() {
@@ -366,6 +456,132 @@ export const Metaverse = {
 
   get tpGainPerDilationUpgrade3() {
     return this.isNodePurchased("eternityDilation-dilation3") ? 1.2 : 1;
+  },
+
+  // Reality & Celestial branch root: each purchased node in the branch
+  // (including the root itself) multiplies RM gain by 5.
+  get realityCelestialRmMultiplier() {
+    return Math.pow(5, this.branchPurchasedCount("realityCelestial"));
+  },
+
+  // Glyph level multipliers from this branch: the root's x1.05 and
+  // Perk III's PP-based factor apply before instability; No Spending
+  // III's x1.1 applies after instability (see getGlyphLevelInputs).
+  get glyphLevelPreInstabilityMultiplier() {
+    let multiplier = 1;
+    if (this.isNodePurchased("realityCelestial-root")) multiplier *= 1.05;
+    if (this.isNodePurchased("realityCelestial-perk3")) {
+      multiplier *= Math.max(1,
+        Math.min(1 + Math.log(Math.max(1, this.totalPerkPoints)) / Math.log(15) / 10, 1.5));
+    }
+    return multiplier;
+  },
+
+  get glyphLevelPostInstabilityMultiplier() {
+    return this.isNodePurchased("realityCelestial-cost3") ? 1.1 : 1;
+  },
+
+  // Total Perk Points earned this Metaverse run: a cumulative counter
+  // that never decreases when PP is spent (Perks, Teresa's Perk Shop,
+  // V hexes), but resets to 0 on Metaverse entry (see enter()).
+  // Existing saves from before the counter
+  // existed initialize it to unspent PP plus PP spent on owned Perks
+  // (each Perk costs 1 PP); past Teresa/V spending is unrecoverable.
+  // The max() baseline keeps that initialization even if a save reaches
+  // this getter before the load-time initialization runs.
+  get totalPerkPoints() {
+    return Math.max(this.state.totalPerkPointsEarned ?? 0,
+      Currency.perkPoints.value + player.reality.perks.size);
+  },
+
+  // Earn Perk Points: the only path that increases the cumulative
+  // counter. Refunds (Grid keep-Perk refund, Teresa music Glyph refund)
+  // add PP directly via Currency.perkPoints and do not count as earning.
+  gainPerkPoints(amount) {
+    if (amount > 0) this.state.totalPerkPointsEarned = this.totalPerkPoints + amount;
+    Currency.perkPoints.add(amount);
+  },
+
+  // Load-time initialization for existing saves (see totalPerkPoints).
+  initializeTotalPerkPointsEarned() {
+    this.state.totalPerkPointsEarned = this.totalPerkPoints;
+  },
+
+  // Perk I: total PP multiplies TP and DT gain.
+  get perkPointTpDtMultiplier() {
+    return this.isNodePurchased("realityCelestial-perk1")
+      ? Math.max(1, this.totalPerkPoints)
+      : 1;
+  },
+
+  // Perk II: total PP^0.5 multiplies RM gain.
+  get perkPointRmMultiplier() {
+    return this.isNodePurchased("realityCelestial-perk2")
+      ? Math.max(1, Math.sqrt(this.totalPerkPoints))
+      : 1;
+  },
+
+  // Perk II: 2nd/3rd row Reality Upgrades lose their Requirements.
+  get realityUpgradeRequirementsRemoved() {
+    return this.isNodePurchased("realityCelestial-perk2");
+  },
+
+  // No Spending lane: purchases in these currencies keep their cost
+  // scaling and holding requirement, but do not consume the currency.
+  get noSpendAntimatterAndIP() {
+    return this.isNodePurchased("realityCelestial-cost1");
+  },
+
+  get noSpendEP() {
+    return this.isNodePurchased("realityCelestial-cost2");
+  },
+
+  get noSpendMachines() {
+    return this.isNodePurchased("realityCelestial-cost3");
+  },
+
+  // Whether purchases in this currency are no-spend under the No
+  // Spending lane. Reality/Imaginary Upgrades (RM/iM) are handled by
+  // their own state classes, since other RM spenders (e.g. Teresa's
+  // pour) must still spend.
+  isNoSpendCurrency(currency) {
+    if (currency === Currency.antimatter || currency === Currency.infinityPoints) {
+      return this.noSpendAntimatterAndIP;
+    }
+    if (currency === Currency.eternityPoints) return this.noSpendEP;
+    return false;
+  },
+
+  // Celestial lane: Ra auto-purchases and Dark Matter multipliers.
+  get autoBuyRaRecollection() {
+    return this.isNodePurchased("realityCelestial-celestial1");
+  },
+
+  get autoBuyRaFragmentation() {
+    return this.isNodePurchased("realityCelestial-celestial2");
+  },
+
+  get autoBuyRaLevels() {
+    return this.isNodePurchased("realityCelestial-celestial3");
+  },
+
+  // Celestial I: all Dark Matter Dimensions produce 5x Dark Matter
+  // (per-tier, in powerDM; compounds through the DMD cascade).
+  get darkMatterDimensionMultiplier() {
+    return this.isNodePurchased("realityCelestial-celestial1") ? 5 : 1;
+  },
+
+  // Celestial II/III: final Dark Matter gain multipliers (applied at
+  // the tier-1 Currency.darkMatter.add), stacking with each other.
+  get darkMatterGainMultiplier() {
+    let multiplier = 1;
+    if (this.isNodePurchased("realityCelestial-celestial2")) multiplier *= 20;
+    if (this.isNodePurchased("realityCelestial-celestial3")) {
+      const darkMatter = Currency.darkMatter.value;
+      const log = darkMatter.gt(1) ? darkMatter.log10() / Math.log10(2) : 0;
+      multiplier *= Math.max(1, Math.pow(Math.max(0, log), 1.5));
+    }
+    return multiplier;
   },
 
   get state() {
@@ -600,6 +816,13 @@ export const Metaverse = {
     // Galaxy Groups reset each Metaverse run.
     this.state.galaxyGroups = 0;
     this.zeroGalaxyClusters();
+    // The cumulative Perk Points counter is per Metaverse run: it never
+    // decreases when PP is spent within a run, but resets here. The
+    // totalPerkPoints getter's unspent-plus-owned floor cannot resurrect
+    // it after the reset, since the new run starts with 0 PP and no
+    // PP-bought Perks (Grid-kept Perks are virtual, and their refunds
+    // only happen on node purchase, never counting as earning).
+    this.state.totalPerkPointsEarned = 0;
     // The Metaverse Time Study variant can be reallocated only on a
     // Metaverse reset, not on Reality.
     this.state.timeStudies.canRespec = true;

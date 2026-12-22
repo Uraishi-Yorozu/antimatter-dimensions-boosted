@@ -23,6 +23,11 @@ class ImaginaryUpgradeState extends BitPurchasableMechanicState {
     return Currency.imaginaryMachines;
   }
 
+  // Grid No Spending III: Imaginary Upgrades do not spend iM.
+  get isNoSpend() {
+    return Metaverse.noSpendMachines;
+  }
+
   get bitIndex() {
     return this.id;
   }
@@ -115,6 +120,10 @@ class ImaginaryUpgradeState extends BitPurchasableMechanicState {
 class RebuyableImaginaryUpgradeState extends RebuyableMechanicState {
   get currency() {
     return Currency.imaginaryMachines;
+  }
+
+  get isNoSpend() {
+    return Metaverse.noSpendMachines;
   }
 
   get boughtAmount() {

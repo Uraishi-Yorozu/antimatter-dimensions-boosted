@@ -33,8 +33,14 @@ export class TimeTheoremPurchaseType {
    */
   get costIncrement() { throw new NotImplementedError(); }
 
+  // Grid No Spending lane: TT purchases in AM/IP/EP are free per currency,
+  // like the ttFree Perk.
+  get isFree() {
+    return Perk.ttFree.canBeApplied || Metaverse.isNoSpendCurrency(this.currency);
+  }
+
   get bulkPossible() {
-    if (Perk.ttFree.canBeApplied) {
+    if (this.isFree) {
       return Math.floor(this.currency.value.divide(this.cost).log10() / this.costIncrement.log10() + 1);
     }
     return Decimal.affordGeometricSeries(this.currency.value, this.cost, this.costIncrement, 0).toNumber();
@@ -50,7 +56,7 @@ export class TimeTheoremPurchaseType {
     if (!this.canAfford) return false;
     let purchased = false;
     const amount = this.bulkPossible;
-    const buyFn = cost => (Perk.ttFree.canBeApplied ? this.currency.gte(cost) : this.currency.purchase(cost));
+    const buyFn = cost => (this.isFree ? this.currency.gte(cost) : this.currency.purchase(cost));
     // This will sometimes buy one too few for EP, so we just have to buy 1 after.
     if (bulk && buyFn(this.bulkCost(amount))) {
       Currency.timeTheorems.add(amount);
@@ -103,7 +109,7 @@ TimeTheoremPurchaseType.ep = new class extends TimeTheoremPurchaseType {
   get costIncrement() { return DC.D2; }
 
   bulkCost(amount) {
-    if (Perk.ttFree.canBeApplied) return this.cost.times(this.costIncrement.pow(amount - 1));
+    if (this.isFree) return this.cost.times(this.costIncrement.pow(amount - 1));
     return this.costIncrement.pow(amount + this.amount).subtract(this.cost);
   }
 }();

@@ -126,12 +126,14 @@ export function getDilationGainPerSecond() {
     const tachyonEffect = Currency.tachyonParticles.value.pow(PelleRifts.paradox.milestones[1].effectOrDefault(1));
     return new Decimal(tachyonEffect)
       .times(Metaverse.dilatedTimeGainMultiplier)
+      .times(Metaverse.perkPointTpDtMultiplier)
       .timesEffectsOf(DilationUpgrade.dtGain, DilationUpgrade.dtGainPelle, DilationUpgrade.flatDilationMult)
       .times(ShopPurchase.dilatedTimePurchases.currentMult ** 0.5)
       .times(Pelle.specialGlyphEffect.dilation).div(1e5);
   }
   let dtRate = new Decimal(Currency.tachyonParticles.value)
     .times(Metaverse.dilatedTimeGainMultiplier)
+    .times(Metaverse.perkPointTpDtMultiplier)
     .timesEffectsOf(
       DilationUpgrade.dtGain,
       Achievement(132),
@@ -152,7 +154,8 @@ export function getDilationGainPerSecond() {
 
 export function tachyonGainMultiplier() {
   if (Pelle.isDisabled("tpMults")) {
-    return Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3]);
+    return Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3])
+      .times(Metaverse.perkPointTpDtMultiplier);
   }
   const pow = Enslaved.isRunning ? Enslaved.tachyonNerf : 1;
   return DC.D1.timesEffectsOf(
@@ -162,7 +165,8 @@ export function tachyonGainMultiplier() {
     RealityUpgrade(4),
     RealityUpgrade(8),
     RealityUpgrade(15)
-  ).times(Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3])).pow(pow);
+  ).times(Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3]))
+    .times(Metaverse.perkPointTpDtMultiplier).pow(pow);
 }
 
 export function rewardTP() {

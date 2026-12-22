@@ -77,7 +77,7 @@ export function buyTickSpeed() {
     Tickspeed.multiplySameCosts();
   }
   Tutorial.turnOffEffect(TUTORIAL_STATE.TICKSPEED);
-  Currency.antimatter.subtract(Tickspeed.cost);
+  if (!Metaverse.noSpendAntimatterAndIP) Currency.antimatter.subtract(Tickspeed.cost);
   player.totalTickBought++;
   player.records.thisInfinity.lastBuyTime = player.records.thisInfinity.time;
   player.requirementChecks.permanent.singleTickspeed++;
@@ -94,9 +94,11 @@ export function buyMaxTickSpeed() {
   if (NormalChallenge(9).isRunning) {
     const goal = Player.infinityGoal;
     let cost = Tickspeed.cost;
-    while (Currency.antimatter.gt(cost) && cost.lt(goal)) {
+    while ((Metaverse.noSpendAntimatterAndIP
+      ? Currency.antimatter.gte(cost)
+      : Currency.antimatter.gt(cost)) && cost.lt(goal)) {
       Tickspeed.multiplySameCosts();
-      Currency.antimatter.subtract(cost);
+      if (!Metaverse.noSpendAntimatterAndIP) Currency.antimatter.subtract(cost);
       player.totalTickBought++;
       boughtTickspeed = true;
       cost = Tickspeed.cost;
@@ -106,7 +108,7 @@ export function buyMaxTickSpeed() {
     if (purchases === null) {
       return;
     }
-    Currency.antimatter.subtract(Decimal.pow10(purchases.logPrice));
+    if (!Metaverse.noSpendAntimatterAndIP) Currency.antimatter.subtract(Decimal.pow10(purchases.logPrice));
     player.totalTickBought += purchases.quantity;
     boughtTickspeed = true;
   }

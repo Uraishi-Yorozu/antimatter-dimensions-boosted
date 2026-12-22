@@ -311,7 +311,7 @@ function giveRealityRewards(realityProps) {
   Currency.realities.add(realityAndPPMultiplier);
   // Metaverse-count reward: +n extra Perk Points per Reality (scaled by
   // the simulated-Reality multiplier, not by Achievement 154's bonus).
-  Currency.perkPoints.add(realityAndPPMultiplier + Metaverse.perkPointsPerReality * multiplier);
+  Metaverse.gainPerkPoints(realityAndPPMultiplier + Metaverse.perkPointsPerReality * multiplier);
   if (TeresaUnlocks.effarig.canBeApplied) {
     Currency.relicShards.add(realityProps.gainedShards * multiplier);
   }

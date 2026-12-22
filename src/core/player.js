@@ -243,6 +243,10 @@ window.player = {
     galaxyClusters: 0,
     galaxyClustersThisRun: 0,
     treePurchases: {},
+    // Cumulative Perk Points earned this Metaverse run (never decreases
+    // when PP is spent, but resets on Metaverse entry); drives the
+    // Reality & Celestial Perk lane.
+    totalPerkPointsEarned: 0,
     // Real-time (ms) accumulated towards the next Grid Achievement regain.
     achievementRegainTimer: 0,
     timeStudies: {

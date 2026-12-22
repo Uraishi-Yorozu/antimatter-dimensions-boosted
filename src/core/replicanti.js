@@ -316,7 +316,7 @@ class ReplicantiUpgradeState {
 
   purchase() {
     if (!this.canBeBought) return;
-    Currency.infinityPoints.subtract(this.cost);
+    if (!Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.subtract(this.cost);
     this.baseCost = Decimal.times(this.baseCost, this.costIncrease);
     this.value = this.nextValue;
     if (EternityChallenge(8).isRunning) player.eterc8repl--;
@@ -369,12 +369,20 @@ export const ReplicantiUpgrade = {
       // Fixed price increase of 1e15; so total cost for N upgrades is:
       // cost + cost * 1e15 + cost * 1e30 + ... + cost * 1e15^(N-1) == cost * (1e15^N - 1) / (1e15 - 1)
       // N = log(IP * (1e15 - 1) / cost + 1) / log(1e15)
-      let N = Currency.infinityPoints.value.times(this.costIncrease - 1)
-        .dividedBy(this.cost).plus(1).log(this.costIncrease);
+      let N;
+      if (Metaverse.noSpendAntimatterAndIP) {
+        // Grid No Spending I: limited by the last individual cost held
+        N = Currency.infinityPoints.value.lt(this.cost)
+          ? 0
+          : Math.floor(Currency.infinityPoints.value.dividedBy(this.cost).log(this.costIncrease)) + 1;
+      } else {
+        N = Currency.infinityPoints.value.times(this.costIncrease - 1)
+          .dividedBy(this.cost).plus(1).log(this.costIncrease);
+      }
       N = Math.round((Math.min(this.value + 0.01 * Math.floor(N), 1) - this.value) * 100);
       if (N <= 0) return;
       const totalCost = this.cost.times(Decimal.pow(this.costIncrease, N).minus(1).dividedBy(this.costIncrease - 1));
-      Currency.infinityPoints.subtract(totalCost);
+      if (!Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.subtract(totalCost);
       this.baseCost = this.baseCost.times(Decimal.pow(this.costIncrease, N));
       this.value = this.nearestPercent(this.value + 0.01 * N);
     }
@@ -471,10 +479,10 @@ export const ReplicantiUpgrade = {
       const bulk = bulkBuyBinarySearch(Currency.infinityPoints.value, {
         costFunction: x => this.baseCostAfterCount(x).dividedByEffectOf(TimeStudy(233)),
         firstCost: this.cost,
-        cumulative: true,
+        cumulative: !Metaverse.noSpendAntimatterAndIP,
       }, this.value);
       if (!bulk) return;
-      Currency.infinityPoints.subtract(bulk.purchasePrice);
+      if (!Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.subtract(bulk.purchasePrice);
       this.value += bulk.quantity;
       this.baseCost = this.baseCostAfterCount(this.value);
     }
@@ -528,7 +536,7 @@ export const Replicanti = {
     const cost = DC.E140.dividedByEffectOf(PelleRifts.vacuum.milestones[1]);
     if (player.replicanti.unl) return;
     if (freeUnlock || Currency.infinityPoints.gte(cost)) {
-      if (!freeUnlock) Currency.infinityPoints.subtract(cost);
+      if (!freeUnlock && !Metaverse.noSpendAntimatterAndIP) Currency.infinityPoints.subtract(cost);
       player.replicanti.unl = true;
       player.replicanti.timer = 0;
       Replicanti.amount = DC.D1;

@@ -83,6 +83,13 @@ export const DT = {
     icon: MultiplierTabIcons.IAP,
   },
 
+  metaverse: {
+    name: "Grid Upgrades",
+    multValue: () => Metaverse.dilatedTimeGainMultiplier * Metaverse.perkPointTpDtMultiplier,
+    isActive: () => (Metaverse.dilatedTimeGainMultiplier > 1 || Metaverse.perkPointTpDtMultiplier > 1) &&
+      getDilationGainPerSecond().neq(0),
+    icon: MultiplierTabIcons.GALAXY,
+  },
   nerfV: {
     name: "V's Reality",
     powValue: () => 0.5,

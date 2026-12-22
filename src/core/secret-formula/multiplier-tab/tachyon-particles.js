@@ -67,6 +67,14 @@ export const TP = {
     icon: MultiplierTabIcons.SACRIFICE("dilation"),
   },
 
+  metaverse: {
+    name: "Grid Upgrades",
+    multValue: () => Decimal.pow(Metaverse.tpGainPerDilationUpgrade3, player.dilation.rebuyables[3])
+      .times(Math.pow(Metaverse.perkPointTpDtMultiplier,
+        Enslaved.isRunning ? Enslaved.tachyonNerf : 1)),
+    isActive: () => Metaverse.tpGainPerDilationUpgrade3 > 1 || Metaverse.perkPointTpDtMultiplier > 1,
+    icon: MultiplierTabIcons.GALAXY,
+  },
   nerfEnslaved: {
     name: "The Nameless Ones' Reality",
     powValue: () => Enslaved.tachyonNerf,

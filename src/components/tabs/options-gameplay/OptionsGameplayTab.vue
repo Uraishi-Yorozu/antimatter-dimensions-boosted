@@ -112,7 +112,7 @@ export default {
       player.options.offlineTicks = this.parseOfflineSlider(value);
     },
     gainPerkPoint() {
-      Currency.perkPoints.add(1);
+      Metaverse.gainPerkPoints(1);
       this.perkPoints = Currency.perkPoints.value;
     },
     // Test shortcut for the Metaverse foundation: performs a real Metaverse

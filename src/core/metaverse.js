@@ -104,7 +104,8 @@ export const Metaverse = {
     {
       id: "eternityDilation-eternity1", branch: "eternityDilation", lane: 1, position: 1, cost: 12,
       name: "Eternity I",
-      description: "The 5x EP upgrade is now 10x EP. Keeps the SIP1 and SEP1 Perks.",
+      description: "The 5x EP upgrade is now 10x EP, and Time Shards are kept on Eternity " +
+        "when not in an Eternity Challenge. Keeps the SIP1 and SEP1 Perks.",
       perks: [12, 14],
     },
     {
@@ -116,14 +117,14 @@ export const Metaverse = {
     {
       id: "eternityDilation-eternity3", branch: "eternityDilation", lane: 1, position: 3, cost: 30,
       name: "Eternity III",
-      description: "Keep Time Shards on Eternity when not in an Eternity Challenge. " +
-        "Keeps the IDR and SEP3 Perks.",
+      description: "The free Tickspeed upgrade requirement multiplier is 1.225 instead of " +
+        "1.33 (1.25 with Time Study 171). Keeps the IDR and SEP3 Perks.",
       perks: [51, 16],
     },
     {
       id: "eternityDilation-ec1", branch: "eternityDilation", lane: 2, position: 1, cost: 12,
       name: "Eternity Challenge I",
-      description: "EC autocompletion speed is multiplied by game speed ^0.3 instead of ^0.1. " +
+      description: "EC autocompletion speed is multiplied by game speed ^0.4 instead of ^0.1. " +
         "Keeps the TTS, ACT, PASS, IDL and PEC1 Perks.",
       perks: [104, 70, 31, 71, 60],
     },
@@ -131,15 +132,15 @@ export const Metaverse = {
       id: "eternityDilation-ec2", branch: "eternityDilation", lane: 2, position: 2, cost: 20,
       name: "Eternity Challenge II",
       description: "Max EC completions is now 7, but completions beyond 5 count at " +
-        "10% for the EC6 reward and 40% for the EC11 and EC12 rewards. " +
+        "10% for the EC6 reward and 40% for the EC8, EC11 and EC12 rewards. " +
         "Keeps the TTF, EC2R, EC1R, EC3R and PEC2 Perks.",
       perks: [105, 55, 54, 56, 61],
     },
     {
       id: "eternityDilation-ec3", branch: "eternityDilation", lane: 2, position: 3, cost: 30,
       name: "Eternity Challenge III",
-      description: "Max EC completions is now 10, and EC autocompletion speed is multiplied " +
-        "by game speed ^0.5 instead of ^0.3. Keeps the TTM, EC5R, PEC3, ECR and ECB Perks.",
+      description: "Max EC completions is now 10, and the EC2, EC4 and EC9 reward caps are " +
+        "raised to the 10th power. Keeps the TTM, EC5R, PEC3, ECR and ECB Perks.",
       perks: [106, 57, 62, 72, 73],
     },
     {
@@ -324,14 +325,25 @@ export const Metaverse = {
     return this.isNodePurchased("eternityDilation-eternity1") ? 10 : 5;
   },
 
+  // Eternity I: Time Shards survive Eternity (the caller excludes ECs).
   get keepTimeShardsOnEternity() {
-    return this.isNodePurchased("eternityDilation-eternity3");
+    return this.isNodePurchased("eternityDilation-eternity1");
+  },
+
+  // Eternity III: free Tickspeed requirement multiplier per upgrade,
+  // replacing the vanilla 1.33 (1.25 with TS171) in FreeTickspeed.fromShards.
+  get freeTickspeedRequirementMultiplier() {
+    return this.isNodePurchased("eternityDilation-eternity3") ? 1.225 : undefined;
   },
 
   get autoECGameSpeedExponent() {
-    if (this.isNodePurchased("eternityDilation-ec3")) return 0.5;
-    if (this.isNodePurchased("eternityDilation-ec1")) return 0.3;
-    return 0.1;
+    return this.isNodePurchased("eternityDilation-ec1") ? 0.4 : 0.1;
+  },
+
+  // Eternity Challenge III: EC2/EC4/EC9 reward caps are raised to the
+  // 10th power (e100/e200/e400 become e1000/e2000/e4000).
+  get ecRewardCapsRaised() {
+    return this.isNodePurchased("eternityDilation-ec3");
   },
 
   get ecMaxCompletions() {

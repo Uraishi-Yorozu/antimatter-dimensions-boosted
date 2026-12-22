@@ -217,8 +217,12 @@ export const FreeTickspeed = {
   },
 
   fromShards(shards) {
-    const tickmult = (1 + (Effects.min(1.33, TimeStudy(171)) - 1) *
-      Math.max(getAdjustedGlyphEffect("cursedtickspeed"), 1));
+    // Grid Eternity III sets the base requirement multiplier to 1.225,
+    // below both the vanilla 1.33 and TS171's 1.25.
+    const baseMult = Metaverse.freeTickspeedRequirementMultiplier ??
+      Effects.min(1.33, TimeStudy(171));
+    const tickmult = 1 + (baseMult - 1) *
+      Math.max(getAdjustedGlyphEffect("cursedtickspeed"), 1);
     const logTickmult = Math.log(tickmult);
     const logShards = shards.ln();
     const uncapped = Math.max(0, logShards / logTickmult);

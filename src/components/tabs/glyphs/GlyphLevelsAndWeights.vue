@@ -15,6 +15,8 @@ export default {
       rowVisible: false,
       achievementVisible: false,
       metaverseVisible: false,
+      gridPreVisible: false,
+      gridPostVisible: false,
       showAutoAdjustWeights: false,
       isAutoAdjustWeightsOn: false,
       factors: getGlyphLevelInputs(),
@@ -68,10 +70,12 @@ export default {
       if (this.perkShopVisible) rows.push("perk shop");
       if (this.shardVisible) rows.push("shards");
       if (this.singularityVisible) rows.push("singularities");
+      if (this.gridPreVisible) rows.push("grid pre");
       if (this.penaltyVisible) rows.push("instability");
       if (this.rowVisible) rows.push("upgrade rows");
       if (this.achievementVisible) rows.push("achievements");
       if (this.metaverseVisible) rows.push("metaverse");
+      if (this.gridPostVisible) rows.push("grid post");
       rows.push("level");
       rows.push("info");
       rows.push("info2");
@@ -124,6 +128,8 @@ export default {
       this.rowVisible = glyphFactors.rowFactor > 0;
       this.achievementVisible = glyphFactors.achievementFactor > 0;
       this.metaverseVisible = glyphFactors.metaverseFactor > 0;
+      this.gridPreVisible = glyphFactors.gridPreInstabilityFactor !== 1;
+      this.gridPostVisible = glyphFactors.gridPostInstabilityFactor !== 1;
       if (glyphFactors.scalePenalty !== 1) {
         this.penaltyVisible = true;
         this.lastInstability = Date.now();
@@ -410,6 +416,26 @@ function roundPreservingSum(data) {
         {{ formatFactor(factors.singularityEffect) }}
       </div>
     </template>
+    <template v-if="gridPreVisible">
+      <div
+        :style="rowStyle('grid pre')"
+        class="l-glyph-levels-and-weights__factor"
+      >
+        Grid Upgrades
+      </div>
+      <div
+        :style="rowStyle('grid pre')"
+        class="l-glyph-levels-and-weights__operator"
+      >
+        ×
+      </div>
+      <div
+        :style="rowStyle('grid pre')"
+        class="l-glyph-levels-and-weights__factor-val"
+      >
+        {{ formatFactor(factors.gridPreInstabilityFactor) }}
+      </div>
+    </template>
     <template v-if="penaltyVisible">
       <div
         :style="rowStyle('instability')"
@@ -488,6 +514,26 @@ function roundPreservingSum(data) {
         class="l-glyph-levels-and-weights__factor-val"
       >
         {{ formatInt(factors.metaverseFactor) }}
+      </div>
+    </template>
+    <template v-if="gridPostVisible">
+      <div
+        :style="rowStyle('grid post')"
+        class="l-glyph-levels-and-weights__factor"
+      >
+        Grid Upgrades
+      </div>
+      <div
+        :style="rowStyle('grid post')"
+        class="l-glyph-levels-and-weights__operator"
+      >
+        ×
+      </div>
+      <div
+        :style="rowStyle('grid post')"
+        class="l-glyph-levels-and-weights__factor-val"
+      >
+        {{ formatFactor(factors.gridPostInstabilityFactor) }}
       </div>
     </template>
     <div

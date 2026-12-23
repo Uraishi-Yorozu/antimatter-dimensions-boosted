@@ -695,7 +695,9 @@ export const normalAchievements = [
     name: "0 degrees from Infinity",
     description: "Unlock the 8th Infinity Dimension.",
     checkRequirement: () => InfinityDimension(8).isUnlocked,
-    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER,
+    get reward() { return `${formatX(2)} multiplier to all Infinity Dimensions.`; },
+    effect: 2
   },
   {
     id: 101,
@@ -1127,7 +1129,9 @@ export const normalAchievements = [
     name: "Y'all got any more of them Glyphs?",
     get description() { return `Have ${formatInt(100)} Glyphs in your inventory.`; },
     checkRequirement: () => Glyphs.inventoryList.length >= 100,
-    checkEvent: GAME_EVENT.GLYPHS_CHANGED
+    checkEvent: GAME_EVENT.GLYPHS_CHANGED,
+    get reward() { return `+${formatPercents(0.03)} Glyph rarity.`; },
+    effect: 3
   },
   {
     id: 153,
@@ -1194,7 +1198,9 @@ export const normalAchievements = [
     name: "Reinstalled the game and rejoined the server",
     description: "Have every Time Study at once.",
     checkRequirement: () => player.timestudy.studies.length >= 58,
-    checkEvent: GAME_EVENT.GAME_TICK_AFTER
+    checkEvent: GAME_EVENT.GAME_TICK_AFTER,
+    get reward() { return `Gain ${formatX(1024)} more Eternities.`; },
+    effect: 1024
   },
   {
     id: 163,
@@ -1311,6 +1317,8 @@ export const normalAchievements = [
     description: "Complete all Singularity Milestones at least once.",
     checkRequirement: () => SingularityMilestones.all.every(x => x.completions > 0),
     checkEvent: GAME_EVENT.SINGULARITY_RESET_AFTER,
+    get reward() { return `${formatX(10)} Dark Energy gain.`; },
+    effect: 10
   },
   {
     id: 178,
@@ -1353,7 +1361,8 @@ export const normalAchievements = [
     name: "You're out!",
     description: "Encounter the third Pelle Strike.",
     checkRequirement: () => PelleStrikes.eternity.hasStrike,
-    checkEvent: GAME_EVENT.PELLE_STRIKE_UNLOCKED
+    checkEvent: GAME_EVENT.PELLE_STRIKE_UNLOCKED,
+    reward: "Replicanti speed is boosted again."
   },
   {
     id: 185,

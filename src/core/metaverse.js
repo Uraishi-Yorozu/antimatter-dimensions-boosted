@@ -822,6 +822,9 @@ export const Metaverse = {
     GameEnd.removeAdditionalEnd = false;
     GameEnd.additionalEnd = 0;
     Tab.dimensions.show(true);
+    // The sidebar currency selection is carried over in options; reset it
+    // so it does not keep showing the pre-reset currency (e.g. END EP).
+    player.options.sidebarResourceID = 0;
     this.state.count++;
     this.state.grid += gain;
     this.state.totalGrid += gain;
@@ -851,6 +854,11 @@ export const Metaverse = {
         achievement.unlock(true);
       }
     }
+    // Persist the post-reset state (count, Grid, Galaxy Groups = 0)
+    // immediately instead of relying on the delayed save in
+    // NG.startNewGame, which a reload or another tab's autosave could
+    // otherwise race with.
+    GameStorage.save(true);
     return gain;
   },
 };

@@ -26,7 +26,12 @@ export default {
       achMultToBH: false,
       achMultToTP: false,
       achMultToTT: false,
-      renderedRowIndices: []
+      renderedRowIndices: [],
+      gridRegainTier: 0,
+      gridRegainCountdown: 0,
+      gridRegainTotalCountdown: 0,
+      gridRegainTargetId: 0,
+      gridRegainMissing: 0
     };
   },
   computed: {
@@ -86,6 +91,18 @@ export default {
       this.achMultToTP = RealityUpgrade(8).isBought;
       this.achMultToBH = VUnlocks.achievementBH.canBeApplied;
       this.achMultToTT = Ra.unlocks.achievementTTMult.canBeApplied;
+      this.gridRegainTier = Metaverse.achievementRegainTier;
+      if (this.gridRegainTier > 0) {
+        const period = Metaverse.achievementRegainPeriodMs();
+        const target = Metaverse.nextAchievementRegainTarget;
+        const maxId = Currency.realities.value > 0 ? 178 : 138;
+        this.gridRegainMissing = Achievements.all.countWhere(a => a.id <= maxId && !a.isUnlocked);
+        this.gridRegainTargetId = target ? target.id : 0;
+        this.gridRegainCountdown = target
+          ? Math.max(period - (player.metaverse.achievementRegainTimer ?? 0), 0) : 0;
+        this.gridRegainTotalCountdown = target
+          ? this.gridRegainCountdown + (this.gridRegainMissing - 1) * period : 0;
+      }
     },
     startRowRendering() {
       const unlockedRows = [];
@@ -174,6 +191,20 @@ export default {
       <div v-if="totalCountdown > 0">
         You will regain all remaining achievements after {{ timeDisplayNoDecimals(totalCountdown) }} if Auto
         Achievement <span v-if="isAutoAchieveActive">stays enabled</span><span v-else>is turned on</span>.
+      </div>
+      <br>
+    </div>
+    <div
+      v-if="gridRegainTier > 0"
+      class="c-achievements-tab__header"
+    >
+      <div v-if="gridRegainTargetId !== 0">
+        Grid Upgrades will regain Achievement {{ gridRegainTargetId }} in
+        {{ timeDisplayNoDecimals(gridRegainCountdown) }} (real time).
+      </div>
+      <div v-if="gridRegainMissing > 1">
+        All {{ gridRegainMissing }} remaining Achievements in range will be regained after
+        {{ timeDisplayNoDecimals(gridRegainTotalCountdown) }}.
       </div>
       <br>
     </div>

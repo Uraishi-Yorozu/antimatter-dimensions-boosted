@@ -34,7 +34,14 @@ export const NG = {
 
     // Modify beaten-game quantities before doing a carryover reset
     player.records.fullGameCompletions++;
-    GlyphAppearanceHandler.unlockSet();
+    // Unlocking the cosmetic set must never block the reset itself; if it
+    // throws (e.g. tab-notification state during the ending), skip it.
+    try {
+      GlyphAppearanceHandler.unlockSet();
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error("Failed to unlock Glyph cosmetic set on New Game", e);
+    }
     this.restartWithCarryover();
 
     // The ending animation ends at 12.5, although the value continues to increase after that. We set it to a bit above
@@ -93,7 +100,12 @@ export const NG = {
     JSON.parse(companions).forEach(g => {
       Glyphs.addToInventory(g);
     });
-    Themes.find(Theme.currentName()).set();
+    try {
+      Themes.find(Theme.currentName()).set();
+    } catch (e) {
+      // eslint-disable-next-line no-console
+      console.error("Failed to restore theme on New Game", e);
+    }
     Notations.all.find(n => n.name === player.options.notation).setAsCurrent();
     ADNotations.Settings.exponentCommas.min = 10 ** player.options.notationDigits.comma;
     ADNotations.Settings.exponentCommas.max = 10 ** player.options.notationDigits.notation;

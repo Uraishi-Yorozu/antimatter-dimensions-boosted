@@ -809,6 +809,19 @@ export const Metaverse = {
   // else; permanent Achievements and tree purchases persist.
   enter() {
     const gain = this.pendingGridGain;
+    // Restart first and only then apply the Grid gain to the carried-over
+    // Metaverse state (NG.restartWithCarryover keeps the same object), so
+    // that a failure during the restart cannot leave the count/Grid
+    // incremented without the reset actually happening.
+    NG.startNewGame();
+    // Skip the vanilla credits-rollback animation: it leaves endState at
+    // 15 (ending overlay, END numbers, Enter button) until gameLoop
+    // winds it down, and if anything throws in that window the overlay
+    // never clears even though the reset itself already happened.
+    // A Metaverse entry goes straight to the fresh game instead.
+    GameEnd.removeAdditionalEnd = false;
+    GameEnd.additionalEnd = 0;
+    Tab.dimensions.show(true);
     this.state.count++;
     this.state.grid += gain;
     this.state.totalGrid += gain;
@@ -826,7 +839,6 @@ export const Metaverse = {
     // The Metaverse Time Study variant can be reallocated only on a
     // Metaverse reset, not on Reality.
     this.state.timeStudies.canRespec = true;
-    NG.startNewGame();
     // Grid-kept Perks apply from the start of the new run. SAM and ACHNR
     // need their start-of-run side effects applied explicitly; SIP/SEP/STP
     // flow through their normal starting-value/unlock paths.

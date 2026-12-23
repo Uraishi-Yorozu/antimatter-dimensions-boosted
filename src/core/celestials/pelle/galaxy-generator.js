@@ -32,7 +32,7 @@ export const GalaxyGenerator = {
       GalaxyGeneratorUpgrades.antimatterMult,
       GalaxyGeneratorUpgrades.IPMult,
       GalaxyGeneratorUpgrades.EPMult,
-    ).toNumber();
+    ).toNumber() * BoostedSpeed.pelleFactor;
   },
 
   get capObj() {

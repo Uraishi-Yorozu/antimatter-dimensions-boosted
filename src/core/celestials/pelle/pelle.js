@@ -294,15 +294,20 @@ export const Pelle = {
       ep *= 5;
     }
 
+    // Boosted mod: Galaxy Groups also feed into Remnants, as
+    // log10(groups + 1) added to the record terms.
     const gain = (
-      (Math.log10(am + 2) + Math.log10(ip + 2) + Math.log10(ep + 2)) / 1.64
+      (Math.log10(am + 2) + Math.log10(ip + 2) + Math.log10(ep + 2) +
+        Math.log10(Metaverse.galaxyGroups + 1)) / 1.64
     ) ** 7.5;
 
     return gain < 1 ? gain : Math.floor(gain - this.cel.remnants);
   },
 
   realityShardGain(remnants) {
-    return Decimal.pow(10, remnants ** (1 / 7.5) * 4).minus(1).div(1e3);
+    // Boosted mod: the mod booster applies at ^0.2 during Pelle.
+    return Decimal.pow(10, remnants ** (1 / 7.5) * 4).minus(1).div(1e3)
+      .times(BoostedSpeed.pelleFactor);
   },
 
   get realityShardGainPerSecond() {

@@ -274,7 +274,7 @@ export const DarkMatterDimensions = {
         } else {
           DarkMatterDimension(tier - 1).amount = DarkMatterDimension(tier - 1).amount.plus(productionDM);
         }
-        Currency.darkEnergy.add(ticks * dim.powerDE);
+        Currency.darkEnergy.add(ticks * dim.powerDE * Achievement(177).effectOrDefault(1));
         dim.timeSinceLastUpdate -= dim.interval * ticks;
       }
     }

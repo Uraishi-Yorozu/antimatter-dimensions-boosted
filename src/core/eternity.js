@@ -240,7 +240,7 @@ export function gainedEternities() {
   return Pelle.isDisabled("eternityMults")
     ? new Decimal(1)
     : new Decimal(getAdjustedGlyphEffect("timeetermult"))
-      .timesEffectsOf(RealityUpgrade(3), Achievement(113), Achievement(191).effects.eternitiesGain)
+      .timesEffectsOf(RealityUpgrade(3), Achievement(113), Achievement(162), Achievement(191).effects.eternitiesGain)
       .pow(AlchemyResource.eternity.effectValue);
 }
 

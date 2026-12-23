@@ -175,6 +175,13 @@ export function replicantiCap() {
 // eslint-disable-next-line complexity
 export function replicantiLoop(diff) {
   if (!player.replicanti.unl) return;
+  // Boosted mod: Pelle debuffs the mod booster for Replicanti speed to
+  // ^0.2 (diff already includes the full booster through game speed, so
+  // swap that factor out); Achievement 184 raises it to ^0.4.
+  const boostedDiff = Pelle.isDoomed
+    ? diff / BoostedSpeed.activeFactor *
+      Math.pow(BoostedSpeed.activeFactor, Achievement(184).isUnlocked ? 0.4 : 0.2)
+    : diff;
   const replicantiBeforeLoop = Replicanti.amount;
   PerformanceStats.start("Replicanti");
   EventHub.dispatch(GAME_EVENT.REPLICANTI_TICK_BEFORE);
@@ -185,7 +192,7 @@ export function replicantiLoop(diff) {
 
   // Figure out how many ticks to calculate for and roll over any leftover time to the next tick. The rollover
   // calculation is skipped if there's more than 100 replicanti ticks per game tick to reduce round-off problems.
-  let tickCount = Decimal.divide(diff + player.replicanti.timer, interval);
+  let tickCount = Decimal.divide(boostedDiff + player.replicanti.timer, interval);
   if (tickCount.lt(100)) player.replicanti.timer = tickCount.minus(tickCount.floor()).times(interval).toNumber();
   else player.replicanti.timer = 0;
   tickCount = tickCount.floor();

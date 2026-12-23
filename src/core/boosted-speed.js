@@ -17,6 +17,8 @@
 // - Lai'tela's Dark Matter Dimensions in
 //   src/core/celestials/laitela/dark-matter-dimension.js
 //   (multiplier^0.3 on real-time accumulation)
+// - Pelle's Galaxy Generator and Reality Shard generation
+//   (multiplier^0.2, a Pelle debuff on the booster)
 // - the header button label in src/components/BoostSpeedButton.vue
 // Effects that read the total game speed (e.g. Auto-EC completion) follow
 // automatically through getGameSpeedupFactor().
@@ -43,5 +45,12 @@ export const BoostedSpeed = {
   // explicitly.
   get activeFactor() {
     return this.isActive ? this.multiplier : 1;
+  },
+
+  // Pelle debuffs the mod booster: during Pelle, real-time generation
+  // that the booster touches (Galaxy Generator, Reality Shards) only
+  // gets multiplier^0.2 (x2.51 at x100) instead of the full factor.
+  get pelleFactor() {
+    return Math.pow(this.activeFactor, 0.2);
   },
 };

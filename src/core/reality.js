@@ -305,7 +305,8 @@ function giveRealityRewards(realityProps) {
   Currency.realityMachines.add(gainedRM.times(multiplier));
   updateRealityRecords(realityProps);
   // Boosted mod: each Distant Galaxy Group held adds +1 to the Reality
-  // count gained per Reality (Perk Points are not increased by this).
+  // count gained per Reality, and Perk Point gain is multiplied by
+  // (1 + Distant Galaxy Groups).
   const gainedRealities = realityAndPPMultiplier + Metaverse.distantGalaxyGroups;
   addRealityTime(
     player.records.thisReality.time, player.records.thisReality.realTime, gainedRM,
@@ -314,7 +315,9 @@ function giveRealityRewards(realityProps) {
   Currency.realities.add(gainedRealities);
   // Metaverse-count reward: +n extra Perk Points per Reality (scaled by
   // the simulated-Reality multiplier, not by Achievement 154's bonus).
-  Metaverse.gainPerkPoints(realityAndPPMultiplier + Metaverse.perkPointsPerReality * multiplier);
+  Metaverse.gainPerkPoints(
+    (realityAndPPMultiplier + Metaverse.perkPointsPerReality * multiplier) *
+    (1 + Metaverse.distantGalaxyGroups));
   if (TeresaUnlocks.effarig.canBeApplied) {
     Currency.relicShards.add(realityProps.gainedShards * multiplier);
   }

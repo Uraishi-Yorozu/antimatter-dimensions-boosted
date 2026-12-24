@@ -55,7 +55,7 @@ export default {
     <div>
       Each Galaxy Group counts as +1 effective Galaxy for tickspeed;
       Distant Galaxy Groups count as an additional +9, and each one
-      also adds +1 to your Reality count while held.
+      held adds +1 to the Reality count gained per Reality.
       Galaxy Groups currently grant
       +{{ formatFloat(effectiveGalaxyBonus, 2) }} effective Galaxies.
       Antimatter Galaxies are {{ formatPercents(antimatterGalaxyStrengthBonus) }} stronger

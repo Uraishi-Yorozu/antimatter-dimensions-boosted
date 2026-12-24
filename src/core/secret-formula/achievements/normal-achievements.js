@@ -1199,7 +1199,7 @@ export const normalAchievements = [
     description: "Have every Time Study at once.",
     checkRequirement: () => player.timestudy.studies.length >= 58,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
-    get reward() { return `Gain ${formatX(1024)} more Eternities.`; },
+    get reward() { return `Gain ×${formatInt(1024)} more Eternities.`; },
     effect: 1024
   },
   {

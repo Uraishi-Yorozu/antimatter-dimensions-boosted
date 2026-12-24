@@ -401,10 +401,8 @@ Currency.dilatedTime = new class extends DecimalCurrency {
 }();
 
 Currency.realities = new class extends NumberCurrency {
-  // Boosted mod: each Distant Galaxy Group held adds +1 to the
-  // effective Reality count.
-  get value() { return player.realities + Metaverse.distantGalaxyGroups; }
-  set value(value) { player.realities = value - Metaverse.distantGalaxyGroups; }
+  get value() { return player.realities; }
+  set value(value) { player.realities = value; }
 }();
 
 Currency.realityMachines = new class extends DecimalCurrency {

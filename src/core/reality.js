@@ -304,11 +304,14 @@ function giveRealityRewards(realityProps) {
   const gainedRM = Currency.realityMachines.gte(MachineHandler.hardcapRM) ? DC.D0 : realityProps.gainedRM;
   Currency.realityMachines.add(gainedRM.times(multiplier));
   updateRealityRecords(realityProps);
+  // Boosted mod: each Distant Galaxy Group held adds +1 to the Reality
+  // count gained per Reality (Perk Points are not increased by this).
+  const gainedRealities = realityAndPPMultiplier + Metaverse.distantGalaxyGroups;
   addRealityTime(
     player.records.thisReality.time, player.records.thisReality.realTime, gainedRM,
-    realityProps.gainedGlyphLevel.actualLevel, realityAndPPMultiplier, multiplier,
+    realityProps.gainedGlyphLevel.actualLevel, gainedRealities, multiplier,
     MachineHandler.projectedIMCap);
-  Currency.realities.add(realityAndPPMultiplier);
+  Currency.realities.add(gainedRealities);
   // Metaverse-count reward: +n extra Perk Points per Reality (scaled by
   // the simulated-Reality multiplier, not by Achievement 154's bonus).
   Metaverse.gainPerkPoints(realityAndPPMultiplier + Metaverse.perkPointsPerReality * multiplier);

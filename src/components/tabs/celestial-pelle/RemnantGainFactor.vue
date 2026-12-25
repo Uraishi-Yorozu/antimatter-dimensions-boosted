@@ -39,7 +39,7 @@ export default {
       this.dilationMult = PelleStrikes.dilation.hasStrike ? [500, 10, 5] : [1, 1, 1];
       this.remnants = Pelle.cel.remnants;
       this.remnantsGain = Pelle.remnantsGain;
-      this.galaxyGroups = Metaverse.galaxyGroups;
+      this.galaxyGroups = Metaverse.effectiveGalaxyGroups;
     }
   }
 };
@@ -57,7 +57,7 @@ export default {
           Best AM: {{ format(best.am, 2, 2) }}<br>
           Best IP: {{ format(best.ip, 2, 2) }}<br>
           Best EP: {{ format(best.ep, 2, 2) }}<br>
-          Galaxy Groups: {{ formatInt(galaxyGroups) }}<br><br>
+          Galaxy Groups: {{ format(galaxyGroups, 2, 2) }} (square-rooted in Pelle)<br><br>
           <div class="l-remnant-factors-row">
             <div class="l-remnant-factors-col l-remnant-factors-col--first">
               <div class="l-remnant-factors-item">

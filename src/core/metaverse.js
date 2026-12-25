@@ -690,8 +690,16 @@ export const Metaverse = {
     return this.state.galaxyGroups ?? 0;
   },
 
+  // Pelle nerfs Galaxy Groups: while Doomed, the count used for all
+  // effects (Distant count, bonuses, Remnants, Reality/PP gains) is the
+  // square root of the actual count. Claiming and Achievements still
+  // use the actual count.
+  get effectiveGalaxyGroups() {
+    return Pelle.isDoomed ? Math.sqrt(this.galaxyGroups) : this.galaxyGroups;
+  },
+
   get distantGalaxyGroups() {
-    return Math.max(0, this.galaxyGroups - 20);
+    return Math.max(0, this.effectiveGalaxyGroups - 20);
   },
 
   galaxyGroupThreshold(groupNumber) {
@@ -755,7 +763,7 @@ export const Metaverse = {
   // for display in the Multiplier Breakdown (like the other Galaxy
   // types, which show their count and strength separately).
   get groupBaseGalaxyBonus() {
-    return this.galaxyGroups * this.groupEffectiveGalaxies +
+    return this.effectiveGalaxyGroups * this.groupEffectiveGalaxies +
       this.distantGalaxyGroups * this.distantGroupBonusEffectiveGalaxies;
   },
 
@@ -772,7 +780,7 @@ export const Metaverse = {
   // Group effective-Galaxy bonus in the tickspeed calculation.
   // Replicanti and Tachyon Galaxies are not strengthened.
   get antimatterGalaxyStrengthMultiplier() {
-    const groupStrength = 1 + this.galaxyGroups * this.antimatterGalaxyStrengthPerGroup;
+    const groupStrength = 1 + this.effectiveGalaxyGroups * this.antimatterGalaxyStrengthPerGroup;
     const gridStrength = this.isNodePurchased("eternityDilation-eternity2") ? 1.1 : 1;
     return groupStrength * gridStrength;
   },

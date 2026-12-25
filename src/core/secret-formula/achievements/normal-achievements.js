@@ -1424,11 +1424,10 @@ export const normalAchievements = [
   },
   {
     id: 193,
-    name: "Clustered",
-    description: "Form 10 Galaxy Clusters in a Metaverse run.",
-    // Galaxy Clusters were removed 2026-12-15 and will be re-released
-    // later under different criteria; unobtainable until then.
-    checkRequirement: () => false,
+    name: "......clustered?",
+    description: "Form 28 Galaxy Groups in a Metaverse run.",
+    reward: "10% more Galaxy Groups.",
+    checkRequirement: () => Metaverse.count >= 1 && Metaverse.galaxyGroups >= 28,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER
   },
   {

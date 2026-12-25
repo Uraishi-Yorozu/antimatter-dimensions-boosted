@@ -28,6 +28,11 @@ export default {
           .filter(node => node.branch === branch.key)
           .map(node => ({
             ...node,
+            // Antimatter III shows its current strength.
+            description: node.id === "antimatterInfinity-antimatter3"
+              ? `${node.description} (currently ` +
+                `${formatX(DimBoost.power.pow(DimBoost.purchasedBoosts * 0.05).clampMin(1), 2, 2)})`
+              : node.description,
             purchased: Metaverse.isNodePurchased(node.id),
             canPurchase: Metaverse.canPurchaseNode(node.id),
           }));

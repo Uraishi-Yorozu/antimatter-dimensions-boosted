@@ -695,6 +695,12 @@ export const Metaverse = {
   },
 
   galaxyGroupThreshold(groupNumber) {
+    // Achievement 193 reward: thresholds shrink to +36 Galaxies each up
+    // to the 21st (720), then x1.9 per Distant Group instead of x2.
+    if (Achievement(193).isUnlocked) {
+      if (groupNumber <= 21) return (groupNumber - 1) * 36;
+      return Math.ceil(720 * Math.pow(1.9, groupNumber - 21));
+    }
     if (groupNumber <= 21) return (groupNumber - 1) * 40;
     return 800 * Math.pow(2, groupNumber - 21);
   },
@@ -704,7 +710,7 @@ export const Metaverse = {
   },
 
   get nextGalaxyGroupIsDistant() {
-    return this.nextGalaxyGroupAt >= 800;
+    return this.galaxyGroups >= 20;
   },
 
   get canClaimGalaxyGroup() {

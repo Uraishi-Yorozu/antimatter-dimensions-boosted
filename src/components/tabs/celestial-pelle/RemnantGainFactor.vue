@@ -22,7 +22,8 @@ export default {
       },
       dilationMult: [1, 1, 1],
       remnants: 0,
-      remnantsGain: 0
+      remnantsGain: 0,
+      galaxyGroups: 0
     };
   },
   computed: {
@@ -38,6 +39,7 @@ export default {
       this.dilationMult = PelleStrikes.dilation.hasStrike ? [500, 10, 5] : [1, 1, 1];
       this.remnants = Pelle.cel.remnants;
       this.remnantsGain = Pelle.remnantsGain;
+      this.galaxyGroups = Metaverse.galaxyGroups;
     }
   }
 };
@@ -54,7 +56,8 @@ export default {
         <div class="c-remnant-factors-text">
           Best AM: {{ format(best.am, 2, 2) }}<br>
           Best IP: {{ format(best.ip, 2, 2) }}<br>
-          Best EP: {{ format(best.ep, 2, 2) }}<br><br>
+          Best EP: {{ format(best.ep, 2, 2) }}<br>
+          Galaxy Groups: {{ formatInt(galaxyGroups) }}<br><br>
           <div class="l-remnant-factors-row">
             <div class="l-remnant-factors-col l-remnant-factors-col--first">
               <div class="l-remnant-factors-item">
@@ -65,6 +68,9 @@ export default {
               </div>
               <div class="l-remnant-factors-item">
                 log10(log10(ep){{ dilationMult[2] > 1 ? `*${dilationMult[2]}` : "" }} + 2)
+              </div>
+              <div class="l-remnant-factors-item">
+                log10(galaxy groups + 1)
               </div>
               <div class="l-remnant-factors-item">
                 Static divisor
@@ -81,6 +87,9 @@ export default {
             </div>
             <div class="l-remnant-factors-col">
               <div class="l-remnant-factors-item" />
+              <div class="l-remnant-factors-item">
+                +
+              </div>
               <div class="l-remnant-factors-item">
                 +
               </div>
@@ -106,6 +115,9 @@ export default {
               </div>
               <div class="l-remnant-factors-item">
                 {{ format(Math.log10(best.ep.add(1).log10()*dilationMult[2] + 2), 2, 2) }}
+              </div>
+              <div class="l-remnant-factors-item">
+                {{ format(Math.log10(galaxyGroups + 1), 2, 2) }}
               </div>
               <div class="l-remnant-factors-item">
                 {{ format(1.64, 2, 2) }}

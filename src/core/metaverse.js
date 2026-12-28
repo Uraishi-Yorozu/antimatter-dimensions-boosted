@@ -842,7 +842,9 @@ export const Metaverse = {
     this.state.count++;
     this.state.grid += gain;
     this.state.totalGrid += gain;
-    this.state.maxPrePelleAntimatter = DC.D0;
+    // Decimal, not DC: DC is not a global in this module, and referencing
+    // it threw here, aborting the rest of enter() (Groups/PP/ACHNR resets).
+    this.state.maxPrePelleAntimatter = new Decimal(0);
     // Galaxy Groups reset each Metaverse run.
     this.state.galaxyGroups = 0;
     this.zeroGalaxyClusters();

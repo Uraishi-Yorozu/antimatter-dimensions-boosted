@@ -22,6 +22,7 @@ export default {
         total: new Decimal()
       },
       completions: 0,
+      maxCompletions: 5,
       showTotalCompletions: false,
       isRunning: false,
       isUnlocked: false,
@@ -58,6 +59,8 @@ export default {
       const ec = EternityChallenge(id);
       this.hasRequirement = !Perk.studyECRequirement.isBought && !study.wasRequirementPreviouslyMet;
       this.completions = ec.completions;
+      // Grid EC II/III raise the cap to 7/10; show the actual cap.
+      this.maxCompletions = ec.maxCompletions;
       this.showTotalCompletions = !Enslaved.isRunning || id !== 1;
       this.isRunning = EternityChallenge.current?.id === id;
       this.isUnlocked = ec.isUnlocked;
@@ -84,7 +87,7 @@ export default {
       EC{{ id }}
     </HintText>
     Eternity Challenge {{ id }}
-    ({{ formatInt(completions) }}<span v-if="showTotalCompletions">/{{ formatInt(5) }}</span>)
+    ({{ formatInt(completions) }}<span v-if="showTotalCompletions">/{{ formatInt(maxCompletions) }}</span>)
     <template v-if="hasRequirement">
       <br>
       Requirement:

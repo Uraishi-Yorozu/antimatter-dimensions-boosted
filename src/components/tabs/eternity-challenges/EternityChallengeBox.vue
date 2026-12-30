@@ -25,6 +25,7 @@ export default {
       isCompleted: false,
       canBeUnlocked: false,
       completions: 0,
+      maxCompletions: 5,
       showGoalSpan: false,
       lastGoal: "",
     };
@@ -73,6 +74,9 @@ export default {
       this.isRunning = challenge.isRunning;
       this.isCompleted = challenge.isFullyCompleted;
       this.completions = challenge.completions;
+      // Grid EC II/III raise the cap to 7/10; follow the actual cap
+      // (not challenge.maxCompletions, which is 1000 for EC1 in Enslaved).
+      this.maxCompletions = Metaverse.ecMaxCompletions;
       this.showGoalSpan = PlayerProgress.realityUnlocked();
       this.canBeUnlocked = TimeStudy.eternityChallenge(challenge.id).canBeBought;
 
@@ -100,13 +104,14 @@ export default {
     :is-completed="isCompleted"
     :can-be-unlocked="canBeUnlocked"
     :completion-count="completions"
+    :max-completion-count="maxCompletions"
     @start="start"
   >
     <template #top>
       <DescriptionDisplay :config="config" />
     </template>
     <template #bottom>
-      <div :style="{ visiblity: completions < 5 ? 'visible' : 'hidden' }">
+      <div :style="{ visiblity: completions < maxCompletions ? 'visible' : 'hidden' }">
         <div>
           Completed {{ quantifyInt("time", completions) }}
         </div>
@@ -128,9 +133,9 @@ export default {
           v-if="completions > 0"
           :config="currentRewardConfig"
         />
-        <span v-if="completions > 0 && completions < 5">|</span>
+        <span v-if="completions > 0 && completions < maxCompletions">|</span>
         <EffectDisplay
-          v-if="completions < 5"
+          v-if="completions < maxCompletions"
           :config="nextRewardConfig"
           label="Next"
           :ignore-capped="true"

@@ -111,8 +111,9 @@ export const normalTimeStudies = [
     cost: 6,
     requirement: [32],
     reqType: TS_REQUIREMENT_TYPE.AT_LEAST_ONE,
-    description: () => `Antimatter Galaxy requirement increases by ${formatInt(52)}
-      8th Dimensions instead of ${formatInt(60)}`,
+    description: () => `Antimatter Galaxy requirement increases by
+      ${formatInt(52 - Metaverse.galaxyRequirementIncreaseReduction)}
+      8th Dimensions instead of ${formatInt(60 - Metaverse.galaxyRequirementIncreaseReduction)}`,
     effect: 52
   },
   {
@@ -260,9 +261,15 @@ export const normalTimeStudies = [
     cost: 12,
     requirement: [101, 102, 103],
     reqType: TS_REQUIREMENT_TYPE.AT_LEAST_ONE,
-    description: () => (Achievement(103).canBeApplied
-      ? `Make the Infinity Point formula better log(x)/${formatFloat(307.8, 1)} ➜ log(x)/${formatInt(285)}`
-      : `Make the Infinity Point formula better log(x)/${formatInt(308)} ➜ log(x)/${formatInt(285)}`),
+    description: () => {
+      if (Metaverse.ipFormulaDivisor < 285) {
+        return `Make the Infinity Point formula better (already log(x)/${formatInt(Metaverse.ipFormulaDivisor)}
+          from the Grid Antimatter & Infinity root)`;
+      }
+      return Achievement(103).canBeApplied
+        ? `Make the Infinity Point formula better log(x)/${formatFloat(307.8, 1)} ➜ log(x)/${formatInt(285)}`
+        : `Make the Infinity Point formula better log(x)/${formatInt(308)} ➜ log(x)/${formatInt(285)}`;
+    },
     effect: 285
   },
   {

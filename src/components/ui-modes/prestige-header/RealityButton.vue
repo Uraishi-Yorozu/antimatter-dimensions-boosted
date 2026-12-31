@@ -54,6 +54,13 @@ export default {
     shardsGainedText() {
       return quantify("Relic Shard", this.shardsGained, 2);
     },
+    ppGainedText() {
+      // Fractional only in Pelle, where the effective Distant Galaxy
+      // Group count is square-rooted.
+      return Number.isInteger(this.ppGained)
+        ? quantifyInt("Perk Point", this.ppGained)
+        : quantify("Perk Point", this.ppGained, 2, 2);
+    },
     classObject() {
       return {
         "c-reality-button--unlocked": this.canReality,
@@ -98,7 +105,8 @@ export default {
       this.glyphLevel = gainedGlyphLevel().actualLevel;
       this.nextGlyphPercent = this.percentToNextGlyphLevelText();
       this.nextMachineEP = EPforRM(this.machinesGained.plus(1));
-      this.ppGained = multiplier * (1 + Metaverse.perkPointsPerReality);
+      this.ppGained = multiplier * (1 + Metaverse.perkPointsPerReality) *
+        (1 + Metaverse.distantGalaxyGroups);
       this.shardsGained = Effarig.shardsGained * multiplier;
       this.currentShardsRate = (this.shardsGained / Time.thisRealityRealTime.totalMinutes);
       this.bestShardRate = player.records.thisReality.bestRSmin * multiplier;
@@ -165,7 +173,7 @@ export default {
           class="infotooltiptext"
         >
           <div>Other resources gained:</div>
-          <div>{{ quantifyInt("Perk Point", ppGained) }}</div>
+          <div>{{ ppGainedText }}</div>
           <div v-if="shardsGained !== 0">
             {{ shardsGainedText }} ({{ format(currentShardsRate, 2) }}/min)
             <br>

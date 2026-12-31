@@ -218,10 +218,11 @@ export const v = {
       reward: "Achievement multiplier reduces Auto-EC completion time.",
       description: () => `Have ${formatInt(10)} V-Achievements`,
       effect: () => Achievements.power,
-      // Base rate is 60 ECs at 20 minutes each
+      // Base rate is 20 minutes per EC tier; full completion is
+      // 12 ECs at the current per-EC cap (5, or 7/10 with Grid EC II/III)
       format: x => (Ra.unlocks.instantECAndRealityUpgradeAutobuyers.canBeApplied
         ? "Instant (Ra upgrade)"
-        : `${TimeSpan.fromMinutes(60 * 20 / x).toStringShort()} for full completion`),
+        : `${TimeSpan.fromMinutes(12 * Metaverse.ecMaxCompletions * 20 / x).toStringShort()} for full completion`),
       requirement: () => V.spaceTheorems >= 10
     },
     autoAutoClean: {

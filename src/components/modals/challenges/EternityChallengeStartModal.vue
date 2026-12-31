@@ -25,7 +25,7 @@ export default {
         To complete the Challenge${this.challengeIsCompleted ? "" : " and gain its reward"},
         you must reach the Challenge goal of
         ${format(this.challenge.currentGoal)} Infinity Points. You can complete Eternity Challenges up to
-        ${formatInt(5)} times, with increasing goals and bonuses.`;
+        ${formatInt(Metaverse.ecMaxCompletions)} times, with increasing goals and bonuses.`;
     },
     entranceLabel() {
       return `You are about to enter Eternity Challenge ${this.id}`;

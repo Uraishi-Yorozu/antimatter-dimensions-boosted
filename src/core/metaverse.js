@@ -779,10 +779,13 @@ export const Metaverse = {
   // Galaxies, which the game counts as Antimatter Galaxies) and to the
   // Group effective-Galaxy bonus in the tickspeed calculation.
   // Replicanti and Tachyon Galaxies are not strengthened.
+  get gridGalaxyStrengthMultiplier() {
+    return this.isNodePurchased("eternityDilation-eternity2") ? 1.1 : 1;
+  },
+
   get antimatterGalaxyStrengthMultiplier() {
     const groupStrength = 1 + this.effectiveGalaxyGroups * this.antimatterGalaxyStrengthPerGroup;
-    const gridStrength = this.isNodePurchased("eternityDilation-eternity2") ? 1.1 : 1;
-    return groupStrength * gridStrength;
+    return groupStrength * this.gridGalaxyStrengthMultiplier;
   },
 
   // Antimatter Galaxies as counted by the game, including Galaxy Generator

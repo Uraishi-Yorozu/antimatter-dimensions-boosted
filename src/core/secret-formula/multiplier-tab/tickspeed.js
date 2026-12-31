@@ -53,7 +53,10 @@ export const tickspeed = {
       const ag = player.galaxies + GalaxyGenerator.galaxies;
       const rg = Replicanti.galaxies.total;
       const tg = player.dilation.totalTachyonGalaxies;
-      return `${formatInt(ag + rg + tg)} Total`;
+      // Include the Galaxy Groups effective bonus, which is part of the
+      // tickspeed contribution this total labels.
+      const total = ag + rg + tg + Metaverse.effectiveGalaxyBonus;
+      return `${Number.isInteger(total) ? formatInt(total) : formatFloat(total, 2)} Total`;
     },
     multValue: () => new Decimal.pow10(100 * MultiplierTabHelper.decomposeTickspeed().galaxies),
     isActive: true,

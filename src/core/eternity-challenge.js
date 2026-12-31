@@ -214,7 +214,9 @@ export class EternityChallengeState extends GameMechanicState {
       player.requirementChecks.reality.slowestBH = 1;
     }
     if (Enslaved.isRunning) {
-      if (this.id === 6 && this.completions === 5) EnslavedProgress.ec6.giveProgress();
+      // >= rather than ===: with Grid EC II/III, bulk/Auto-EC completion can
+      // jump EC6 past 5 without ever starting it at exactly 5 completions.
+      if (this.id === 6 && this.completions >= 5) EnslavedProgress.ec6.giveProgress();
       if (!auto && EnslavedProgress.challengeCombo.hasProgress) Tab.challenges.normal.show();
     }
     startEternityChallenge();

@@ -35,7 +35,9 @@ export default {
         Statistics tab. The first ${formatInt(13)} rows of Achievements are also reset,
         but you will automatically get one Achievement back every
         ${timeDisplayNoDecimals(30 * 60000)}. You will also gain Reality Machines based on your Eternity Points, a
-        Glyph with a level based on your Eternity Points, Replicanti, and Dilated Time, a Perk Point to spend
+        Glyph with a level based on your Eternity Points, Replicanti, and Dilated Time,
+        ${quantifyInt("Perk Point", (1 + Metaverse.perkPointsPerReality) *
+          (1 + Metaverse.distantGalaxyGroups))} to spend
         on quality of life upgrades, and unlock various upgrades.`;
     },
     canSacrifice() {
@@ -57,8 +59,15 @@ export default {
     },
     gained() {
       const gainedResources = [];
-      gainedResources.push(`${quantifyInt("Reality", this.simRealities)}`);
-      gainedResources.push(`${quantifyInt("Perk Point", this.simRealities * (1 + Metaverse.perkPointsPerReality))}`);
+      // Distant Galaxy Groups add to the Reality count gained and multiply
+      // Perk Point gain (see giveRealityRewards); in Pelle the effective
+      // Distant count can be fractional, so format those with decimals.
+      const quantifyCount = (name, value) => (Number.isInteger(value)
+        ? quantifyInt(name, value)
+        : quantify(name, value, 2, 2));
+      gainedResources.push(quantifyCount("Reality", this.simRealities + Metaverse.distantGalaxyGroups));
+      gainedResources.push(quantifyCount("Perk Point", this.simRealities *
+        (1 + Metaverse.perkPointsPerReality) * (1 + Metaverse.distantGalaxyGroups)));
       gainedResources.push(`${quantify("Reality Machine", this.realityMachines, 2)}`);
       if (this.effarigUnlocked) {
         gainedResources.push(`${quantify("Relic Shard", this.shardsGained, 2)}`);

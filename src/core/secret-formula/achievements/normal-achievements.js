@@ -720,7 +720,10 @@ export const normalAchievements = [
     checkRequirement: () => Currency.infinityPoints.exponent >= 1000,
     checkEvent: GAME_EVENT.GAME_TICK_AFTER,
     get reward() {
-      return `Make the Infinity Point formula better. log(x)/${formatInt(308)} ➜ log(x)/${formatFloat(307.8, 1)}`;
+      return Metaverse.ipFormulaDivisor < 307.8
+        ? `Make the Infinity Point formula better (already log(x)/${formatInt(Metaverse.ipFormulaDivisor)}
+          from the Grid Antimatter & Infinity root).`
+        : `Make the Infinity Point formula better. log(x)/${formatInt(308)} ➜ log(x)/${formatFloat(307.8, 1)}`;
     },
     effect: 307.8
   },

@@ -834,9 +834,9 @@ Time Theorems to have their effects.
 You can only have one Eternity Challenge unlocked at a time.
 <br>
 <br>
-You can complete each Eternity Challenge up to five times. After each completion, the rewards grow stronger but the
-goal to the next completion also increases. Additionally, the secondary requirement to unlock the challenge again will
-also increase. The Time Theorem cost does not increase.
+You can complete each Eternity Challenge up to ${formatInt(Metaverse.ecMaxCompletions)} times. After each
+completion, the rewards grow stronger but the goal to the next completion also increases. Additionally, the
+secondary requirement to unlock the challenge again will also increase. The Time Theorem cost does not increase.
 <br>
 <br>
 Completing an Eternity Challenge's secondary requirements will remove them from the study requirement until you complete

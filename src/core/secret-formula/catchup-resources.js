@@ -132,9 +132,9 @@ export const catchupResources = [
     name: "Eternity Challenges",
     id: 17,
     requiredStage: PROGRESS_STAGE.ETERNITY_CHALLENGES,
-    description: `Eternity Challenges are modified Eternities with an Infinity Point goal which must be reached for
-      completion. They can be completed up to five times, getting more difficult each repetition in exchange for
-      increasingly powerful rewards.`
+    description: () => `Eternity Challenges are modified Eternities with an Infinity Point goal which must be
+      reached for completion. They can be completed up to ${formatInt(Metaverse.ecMaxCompletions)} times, getting
+      more difficult each repetition in exchange for increasingly powerful rewards.`
   },
   {
     name: "Time Dilation",

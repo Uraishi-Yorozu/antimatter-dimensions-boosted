@@ -11,7 +11,19 @@ export default {
       nextGalaxyGroupAt: 0,
       nextGalaxyGroupIsDistant: false,
       canClaimGalaxyGroup: false,
+      isDoomed: false,
+      effectiveGalaxyGroups: 0,
+      groupStrengthBonus: 0,
+      hasGridGalaxyStrength: false,
     };
+  },
+  computed: {
+    distantText() {
+      // Fractional in Pelle, where the effective count is square-rooted.
+      return Number.isInteger(this.distantGalaxyGroups)
+        ? quantifyInt("Distant Galaxy Group", this.distantGalaxyGroups)
+        : quantify("Distant Galaxy Group", this.distantGalaxyGroups, 2, 2);
+    },
   },
   methods: {
     update() {
@@ -23,6 +35,11 @@ export default {
       this.nextGalaxyGroupAt = Metaverse.nextGalaxyGroupAt;
       this.nextGalaxyGroupIsDistant = Metaverse.nextGalaxyGroupIsDistant;
       this.canClaimGalaxyGroup = Metaverse.canClaimGalaxyGroup;
+      this.isDoomed = Pelle.isDoomed;
+      this.effectiveGalaxyGroups = Metaverse.effectiveGalaxyGroups;
+      this.groupStrengthBonus =
+        Metaverse.effectiveGalaxyGroups * Metaverse.antimatterGalaxyStrengthPerGroup;
+      this.hasGridGalaxyStrength = Metaverse.gridGalaxyStrengthMultiplier > 1;
     },
     claimGalaxyGroup() {
       Metaverse.claimGalaxyGroup();
@@ -38,7 +55,7 @@ export default {
     <div>
       You have {{ formatInt(galaxies) }} Antimatter Galaxies and
       {{ quantifyInt("Galaxy Group", galaxyGroups) }}<span v-if="distantGalaxyGroups">
-        (including {{ quantifyInt("Distant Galaxy Group", distantGalaxyGroups) }})
+        (including {{ distantText }})
       </span>.
     </div>
     <br>
@@ -60,8 +77,13 @@ export default {
       Galaxy Groups currently grant
       +{{ formatFloat(effectiveGalaxyBonus, 2) }} effective Galaxies.
       Antimatter Galaxies are {{ formatPercents(antimatterGalaxyStrengthBonus) }} stronger
-      based on your Galaxy Groups (Replicanti Galaxies are not affected).
-      The bonus above includes the same strengthening.
+      ({{ formatPercents(groupStrengthBonus) }} from your Galaxy Groups<span
+        v-if="hasGridGalaxyStrength"
+      >, and a further {{ formatX(1.1, 1, 1) }} from Grid Eternity II</span>;
+      Replicanti Galaxies are not affected).
+      The bonus above includes the same strengthening.<span v-if="isDoomed">
+        In Pelle, Galaxy Groups count as their square root
+        (effective {{ formatFloat(effectiveGalaxyGroups, 2) }}) for all of these effects.</span>
       (Galaxy Groups reset on Reality until you obtain the "Perks of living"
       Achievement, on entering Pelle, and on a Metaverse reset.)
     </div>

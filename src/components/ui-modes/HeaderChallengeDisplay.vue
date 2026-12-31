@@ -71,10 +71,10 @@ export default {
           let completionText = "";
           if (Enslaved.isRunning && currEC === 1) {
             completionText = `(${formatInt(nextCompletion)}/???)`;
-          } else if (nextCompletion === 6) {
+          } else if (nextCompletion > Metaverse.ecMaxCompletions) {
             completionText = `(already completed)`;
           } else {
-            completionText = `(${formatInt(nextCompletion)}/${formatInt(5)})`;
+            completionText = `(${formatInt(nextCompletion)}/${formatInt(Metaverse.ecMaxCompletions)})`;
           }
           names.push(`${part.name(token)} ${completionText}`);
         } else {

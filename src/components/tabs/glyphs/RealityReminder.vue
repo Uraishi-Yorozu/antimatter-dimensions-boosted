@@ -35,8 +35,9 @@ export default {
       if (this.currLog10EP > 1.3 * this.multEPLog10Cost) {
         arr.push(`Purchase more ${formatX(5)} EP (cost: ${format(Decimal.pow10(this.multEPLog10Cost))} EP)`);
       }
-      if (this.ecCount < 60) {
-        arr.push(`Finish the rest of your ECs (Done: ${formatInt(this.ecCount)}/${formatInt(60)})`);
+      const ecTotal = 12 * Metaverse.ecMaxCompletions;
+      if (this.ecCount < ecTotal) {
+        arr.push(`Finish the rest of your ECs (Done: ${formatInt(this.ecCount)}/${formatInt(ecTotal)})`);
       }
       if (!this.hasDilated) {
         arr.push("Perform a Dilated Eternity");

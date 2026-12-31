@@ -212,7 +212,10 @@ export class ScriptTemplate {
     if (!TimeStudy.eternityChallenge(params.ec)) this.warnings.push(`Specified template EC does not exist`);
     this.lines.push(`start ec ${params.ec}`);
 
-    if (params.completions > 5) this.warnings.push(`ECs cannot be completed more than ${formatInt(5)} times`);
+    // Grid EC II/III raise the cap to 7/10; warn only past the actual cap.
+    if (params.completions > Metaverse.ecMaxCompletions) {
+      this.warnings.push(`ECs cannot be completed more than ${formatInt(Metaverse.ecMaxCompletions)} times`);
+    }
     this.lines.push(`wait pending completions >= ${params.completions}`);
     this.lines.push("eternity");
   }

@@ -262,11 +262,13 @@ export class TimeStudyTree {
       const maxTT = Currency.timeTheorems.value.add(GameCache.currentStudyTree.value.spentTheorems[0])
         .clampMax(Number.MAX_VALUE).toNumber();
       const hasTT = this.spentTheorems[0] + config.cost <= maxTT;
-      if (!hasTT || !hasST) return;
+      if (!hasTT) return;
     }
 
-    // Don't add the costs nor add the study if it is one using ST and there are none
-    if (maxST === 0 && stNeeded > 0) return;
+    // ST costs are always enforced, even without checkCosts: otherwise a preset containing ST studies
+    // counts them as purchasable whenever any ST is owned, and Automator "studies load" waits forever
+    // for studies which can never be bought until more ST is earned.
+    if (!hasST) return;
     this.spentTheorems[0] += config.cost;
     this.spentTheorems[1] += stNeeded;
 

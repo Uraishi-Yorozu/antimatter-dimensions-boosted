@@ -160,15 +160,17 @@ export const pelleRifts = {
         resource: "recursion",
         requirement: 0.10,
         description: "Dimensional Boosts are more powerful based on EC completions",
-        effect: () => Math.max(100 * EternityChallenges.completions ** 2, 1) *
-          Math.max(1e4 ** (EternityChallenges.completions - 40), 1),
+        // Capped at 60 completions (vanilla max) even though Grid EC II/III raise the cap to 7/10.
+        effect: () => Math.max(100 * Math.min(EternityChallenges.completions, 60) ** 2, 1) *
+          Math.max(1e4 ** (Math.min(EternityChallenges.completions, 60) - 40), 1),
         formatEffect: x => `Dimension Boost power ${formatX(x, 2, 2)}`
       },
       {
         resource: "recursion",
         requirement: 0.15,
         description: "Infinity Dimensions are stronger based on EC completions",
-        effect: () => Decimal.pow("1e1500", ((EternityChallenges.completions - 25) / 20) ** 1.7).max(1),
+        effect: () => Decimal.pow("1e1500",
+          ((Math.min(EternityChallenges.completions, 60) - 25) / 20) ** 1.7).max(1),
         formatEffect: x => `Infinity Dimensions ${formatX(x)}`
       },
       {

@@ -582,7 +582,11 @@ export function gameLoop(passDiff, options = {}) {
   applyAutoprestige(realDiff);
   updateImaginaryMachines(realDiff);
 
-  const uncountabilityGain = AlchemyResource.uncountability.effectValue * Time.unscaledDeltaTime.totalSeconds;
+  // Boosted mod: Uncountability generation is multiplied by (mod booster)^0.4,
+  // the same factor as Glyph Alchemy Momentum (x100^0.4 ~= x6.31 while the
+  // toggle is on, x1 while off / in EC12).
+  const uncountabilityGain = AlchemyResource.uncountability.effectValue *
+    Math.pow(BoostedSpeed.activeFactor, 0.4) * Time.unscaledDeltaTime.totalSeconds;
   Currency.realities.add(uncountabilityGain);
   Metaverse.gainPerkPoints(uncountabilityGain);
 

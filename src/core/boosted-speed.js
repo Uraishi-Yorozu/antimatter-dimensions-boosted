@@ -14,6 +14,8 @@
 //   (multiplier^0.4)
 // - Glyph Alchemy Momentum increase in src/core/celestials/ra/ra.js
 //   (multiplier^0.4 on the amount above 1)
+// - Glyph Alchemy Uncountability generation in src/game.js
+//   (multiplier^0.4)
 // - Lai'tela's Dark Matter Dimensions in
 //   src/core/celestials/laitela/dark-matter-dimension.js
 //   (multiplier^0.3 on real-time accumulation)

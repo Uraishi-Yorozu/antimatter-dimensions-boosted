@@ -330,7 +330,8 @@ export const alchemyResources = {
     uiOrder: 3,
     unlockedAt: 19,
     description: "passively generates Realities and Perk Points",
-    formatEffect: value => `Generate ${format(value, 2, 2)} Realities and Perk Points per second`,
+    formatEffect: value => `Generate ${format(value * Math.pow(BoostedSpeed.activeFactor, 0.4), 2, 2)}
+      Realities and Perk Points per second`,
     reagents: [
       {
         resource: ALCHEMY_RESOURCE.INFINITY,

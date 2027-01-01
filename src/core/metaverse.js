@@ -226,21 +226,21 @@ export const Metaverse = {
     {
       id: "realityCelestial-celestial1", branch: "realityCelestial", lane: 3, position: 1, cost: 30,
       name: "Celestial I",
-      description: "Ra's Recollection upgrades are automatically bought for free. " +
+      description: "Ra's Recollection upgrades are automatically bought for free once you have enough Memories. " +
         "All Dark Matter Dimensions produce 5x Dark Matter.",
       perks: [],
     },
     {
       id: "realityCelestial-celestial2", branch: "realityCelestial", lane: 3, position: 2, cost: 45,
       name: "Celestial II",
-      description: "Ra's Fragmentation upgrades are automatically bought for free. " +
+      description: "Ra's Fragmentation upgrades are automatically bought for free once you have enough Memories. " +
         "Dark Matter gain is multiplied by 20.",
       perks: [],
     },
     {
       id: "realityCelestial-celestial3", branch: "realityCelestial", lane: 3, position: 3, cost: 55,
       name: "Celestial III",
-      description: "Ra's Celestial levels are automatically bought for free. " +
+      description: "Ra's Celestial levels are automatically bought for free once you have enough Memories. " +
         "Dark Matter gain is multiplied by log2(Dark Matter) ^1.5.",
       perks: [],
     },

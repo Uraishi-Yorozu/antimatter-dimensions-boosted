@@ -256,8 +256,8 @@ export const Ra = {
   },
   // Grid Celestial lane: Recollection (memory upgrades), Fragmentation
   // (chunk upgrades) and pet levels are automatically bought for free
-  // (cost waived entirely) as soon as the pet is unlocked, up to their
-  // caps. Level-ups go through checkForUnlocks so unlock bits, quotes
+  // the moment the pet's Memories reach the required amount (the cost
+  // itself is not spent), up to their caps. Level-ups go through checkForUnlocks so unlock bits, quotes
   // and onUnlock side effects apply; in Pelle checkForUnlocks no-ops as
   // usual, so levels rise without setting unlock bits.
   autoBuyGridUpgrades() {
@@ -269,19 +269,19 @@ export const Ra = {
       for (const pet of Ra.pets.all) {
         if (!pet.isUnlocked) continue;
         if (Metaverse.autoBuyRaRecollection) {
-          while (!pet.memoryUpgradeCapped) {
+          while (!pet.memoryUpgradeCapped && pet.canBuyMemoryUpgrade) {
             pet.data.memoryUpgrades++;
             changed = true;
           }
         }
         if (Metaverse.autoBuyRaFragmentation) {
-          while (!pet.chunkUpgradeCapped) {
+          while (!pet.chunkUpgradeCapped && pet.canBuyChunkUpgrade) {
             pet.data.chunkUpgrades++;
             changed = true;
           }
         }
         if (Metaverse.autoBuyRaLevels) {
-          while (pet.data.level < Ra.levelCap) {
+          while (pet.data.level < Ra.levelCap && pet.memories >= pet.requiredMemories) {
             pet.data.level++;
             changed = true;
             Ra.checkForUnlocks();
